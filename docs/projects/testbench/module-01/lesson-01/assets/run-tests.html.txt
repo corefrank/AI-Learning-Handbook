@@ -1,0 +1,1564 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>run_tests.py：自动化测试的总入口</title><style>
+:root{color-scheme:light;--bg:#f7f8fa;--paper:#fff;--ink:#20262e;--muted:#65717e;--line:#e0e5eb;--subtle:#f0f3f7;--accent:#345f83;--code:#f5f7fa;--shadow:0 2px 12px #20364a0a;}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;color:var(--ink);background:var(--bg);font-family:system-ui,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-size:16px;line-height:1.85}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}aside{position:fixed;inset:0 auto 0 0;width:270px;background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;padding:26px 17px 25px}aside .brand{font-size:15px;font-weight:750;letter-spacing:.03em;padding:0 8px}aside .sub{font-size:12px;color:var(--muted);padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}nav a{display:block;font-size:13px;color:var(--muted);padding:6px 8px;border-radius:5px;line-height:1.55}nav a:hover,nav a.active{background:var(--subtle);color:var(--accent);text-decoration:none}main{margin-left:270px;padding:38px 40px 70px}article{max-width:880px;margin:auto;background:var(--paper);padding:44px 52px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}h1{font-size:30px;line-height:1.4;letter-spacing:-.02em;margin:32px 0 24px}h2{font-size:23px;line-height:1.5;margin:40px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--line)}h3{font-size:18px;margin:26px 0 10px;line-height:1.6}p{margin:12px 0}ul{padding-left:1.5em}strong{font-weight:700}code{font-family:Consolas,"SFMono-Regular",monospace;font-size:.88em;background:var(--subtle);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{font-family:Consolas,"SFMono-Regular",monospace;line-height:1.65;font-size:13px;margin:0;padding:14px 16px;overflow:auto;tab-size:4;background:var(--code);border-radius:5px}pre code{padding:0;background:none}table{border-collapse:collapse;width:100%;margin:17px 0 24px;font-size:14px;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}th{background:var(--subtle);font-weight:650}tr:nth-child(even){background:var(--bg)}.codebox{border:1px solid var(--line);border-radius:8px;margin:15px 0 21px;overflow:hidden}.codehead{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;font-size:12px;color:var(--muted);background:var(--subtle);border-bottom:1px solid var(--line)}button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}button:hover{border-color:var(--accent)}.highlight{background:var(--code)!important}.highlight pre{background:transparent!important}.diagram{margin:22px 0;padding:18px 10px;border:1px solid var(--line);background:#fff;border-radius:8px;text-align:center;overflow:auto}.diagram svg{max-width:100%;height:auto}.sim{border:1px solid var(--line);border-radius:10px;padding:18px;margin:20px 0;background:var(--paper)}.sim h3{margin:0 0 13px}.checks{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}.sim input[type=text]{display:block;width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:6px 0 12px}.sim input[type=checkbox]{accent-color:var(--accent)}.muted{font-size:13px;color:var(--muted)}.quiz{border:1px solid var(--line);padding:14px 16px;margin:12px 0;border-radius:7px}.quiz summary{cursor:pointer;font-size:14px;color:var(--accent);padding-top:6px}.quiz p{margin-bottom:0}.formula{text-align:center;font-size:18px;margin:18px 0}.fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 4px}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 5px 3px}.fraction span:last-child{padding-top:3px}hr{border:0;border-top:1px solid var(--line);margin:34px 0}.top-actions{display:flex;justify-content:flex-end;gap:8px;max-width:880px;margin:0 auto 12px}.mobile-toc{display:none}.foot{color:var(--muted);font-size:12px;text-align:center;margin:20px auto 0}.dark{color-scheme:dark;--bg:#151b23;--paper:#1e2630;--ink:#e4eaf1;--muted:#aebac7;--line:#35414e;--subtle:#283441;--accent:#a5c6e2;--code:#eff3f7}.dark .codebox pre{color:#20262e}.dark .sim pre{color:#20262e}
+@media(max-width:1050px){aside{width:220px}main{margin-left:220px;padding:24px 20px}article{padding:30px 30px}}@media(max-width:720px){aside{display:none}main{margin:0;padding:12px}article{padding:24px 18px;border-radius:8px}h1{font-size:25px}h2{font-size:20px}.mobile-toc{display:block;background:var(--paper);border:1px solid var(--line);padding:10px 14px;border-radius:6px;margin-bottom:10px}h3{font-size:17px}body{font-size:15px}}@media print{aside,.top-actions,.mobile-toc,.copy,.foot{display:none}main{margin:0;padding:0}article{border:0;box-shadow:none;max-width:none;padding:0}body{background:white;color:black}.diagram,.codebox{break-inside:avoid}h2,h3{break-after:avoid}details{display:block}table{display:table}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */</style></head><body><aside><div class="brand">AI Model TestBench</div><div class="sub">个人技术学习笔记 · 源码讲解</div><nav><a href="#section-1">1. 为什么需要这个文件？</a>
+<a href="#section-2">2. 整个文件的运行流程</a>
+<a href="#section-3">3. 导入工具：import</a>
+<a href="#section-4">4. 程序到底从哪里开始运行？</a>
+<a href="#section-5">5. 第一步：理解用户想干什么（argparse）</a>
+<a href="#section-6">6. 第二步：读取项目的配置文件</a>
+<a href="#section-7">7. 第三步：启动其他 Python 程序</a>
+<a href="#section-8">8. 第四步：准备测试所需要的资源</a>
+<a href="#section-9">9. 第五步：创建测试报告文件夹</a>
+<a href="#section-10">10. 第六步：构造 pytest 测试命令</a>
+<a href="#section-11">11. 第七步：区分冒烟测试和默认测试</a>
+<a href="#section-12">12. 第八步：真正开始测试</a>
+<a href="#section-13">13. 第九步：汇总测试结果</a>
+<a href="#section-14">14. 最终生成了哪些东西？</a>
+<a href="#section-15">15. 重新认识整个代码</a>
+<a href="#section-16">16. 本节需要掌握的知识</a>
+<a href="#section-17">17. 检验一下自己是否理解了</a></nav></aside><main><div class="top-actions"><button id="theme" type="button">深色模式</button><button type="button" onclick="window.print()">打印</button></div><details class="mobile-toc"><summary>课程目录</summary><nav><a href="#section-1">1. 为什么需要这个文件？</a>
+<a href="#section-2">2. 整个文件的运行流程</a>
+<a href="#section-3">3. 导入工具：import</a>
+<a href="#section-4">4. 程序到底从哪里开始运行？</a>
+<a href="#section-5">5. 第一步：理解用户想干什么（argparse）</a>
+<a href="#section-6">6. 第二步：读取项目的配置文件</a>
+<a href="#section-7">7. 第三步：启动其他 Python 程序</a>
+<a href="#section-8">8. 第四步：准备测试所需要的资源</a>
+<a href="#section-9">9. 第五步：创建测试报告文件夹</a>
+<a href="#section-10">10. 第六步：构造 pytest 测试命令</a>
+<a href="#section-11">11. 第七步：区分冒烟测试和默认测试</a>
+<a href="#section-12">12. 第八步：真正开始测试</a>
+<a href="#section-13">13. 第九步：汇总测试结果</a>
+<a href="#section-14">14. 最终生成了哪些东西？</a>
+<a href="#section-15">15. 重新认识整个代码</a>
+<a href="#section-16">16. 本节需要掌握的知识</a>
+<a href="#section-17">17. 检验一下自己是否理解了</a></nav></details><article><p>我们重新开始。这次不按照 Python 标准库来讲，而是按照<strong>这个程序是如何一步一步运行的</strong>来讲。遇到不懂的 Python 语法，我们再就地解释。</p>
+<p>本节只学习一个文件：<a href="https://github.com/corefrank/AI-Model-TestBench/blob/main/scripts/run_tests.py">scripts/run_tests.py</a>。</p>
+<h1>run_tests.py：自动化测试的总入口</h1>
+<h2 id="section-1">1. 为什么需要这个文件？</h2>
+<p>假设你刚刚从 GitHub 下载了自己的 TestBench 项目，想要执行一次完整的 AI 模型测试。</p>
+<p>你可能需要依次在终端输入以下命令：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/download_data.py
+python<span class="w"> </span>scripts/train_autoencoder.py
+python<span class="w"> </span>scripts/export_models.py
+python<span class="w"> </span>scripts/freeze_baseline.py
+python<span class="w"> </span>-m<span class="w"> </span>pytest
+</pre></div>
+</div>
+<p>这些命令分别负责：</p>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>负责什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>download_data.py</code></td>
+<td>下载测试所需的数据集</td>
+</tr>
+<tr>
+<td><code>train_autoencoder.py</code></td>
+<td>训练 PyTorch 模型</td>
+</tr>
+<tr>
+<td><code>export_models.py</code></td>
+<td>将模型导出为 ONNX</td>
+</tr>
+<tr>
+<td><code>freeze_baseline.py</code></td>
+<td>保存测试基线，供未来版本对比</td>
+</tr>
+<tr>
+<td><code>pytest</code></td>
+<td>真正执行自动化测试</td>
+</tr>
+</tbody>
+</table>
+<p>每次都手动输入这些命令，显然比较麻烦。更何况，有些步骤已经完成了，不需要重复执行。</p>
+<p>因此，项目编写了一个总指挥程序：<code>run_tests.py</code>。</p>
+<p>你只需要执行：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--prepare
+</pre></div>
+</div>
+<p>它就会自动检查需要准备哪些东西，然后启动测试。</p>
+<p><strong>这个文件本身不负责训练模型，也不负责具体的模型测试，而是负责组织和调度其他程序。</strong></p>
+<p>这在工程中叫作 Orchestration（任务编排）。</p>
+<h2 id="section-2">2. 整个文件的运行流程</h2>
+<p>先建立整体认识，不需要记忆其中的技术细节。</p>
+<figure class="diagram"><svg role="img" aria-label="流程图" width="575pt" height="924pt"
+ viewBox="0.00 0.00 574.54 924.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 912.52)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M281,-901C281,-901 206,-901 206,-901 200,-901 194,-895 194,-889 194,-889 194,-877 194,-877 194,-871 200,-865 206,-865 206,-865 281,-865 281,-865 287,-865 293,-871 293,-877 293,-877 293,-889 293,-889 293,-895 287,-901 281,-901"/>
+<text text-anchor="middle" x="243.5" y="-879.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">用户输入命令</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M287,-834C287,-834 200,-834 200,-834 194,-834 188,-828 188,-822 188,-822 188,-810 188,-810 188,-804 194,-798 200,-798 200,-798 287,-798 287,-798 293,-798 299,-804 299,-810 299,-810 299,-822 299,-822 299,-828 293,-834 287,-834"/>
+<text text-anchor="middle" x="243.5" y="-812.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">解析命令行参数</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#72859a" d="M243.5,-864.92C243.5,-857.52 243.5,-848.72 243.5,-840.7"/>
+<polygon fill="#72859a" stroke="#72859a" points="245.78,-840.69 243.5,-834.19 241.23,-840.69 245.78,-840.69"/>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M298,-767C298,-767 189,-767 189,-767 183,-767 177,-761 177,-755 177,-755 177,-743 177,-743 177,-737 183,-731 189,-731 189,-731 298,-731 298,-731 304,-731 310,-737 310,-743 310,-743 310,-755 310,-755 310,-761 304,-767 298,-767"/>
+<text text-anchor="middle" x="243.5" y="-745.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">读取 eon.yaml 配置</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#72859a" d="M243.5,-797.92C243.5,-790.52 243.5,-781.72 243.5,-773.7"/>
+<polygon fill="#72859a" stroke="#72859a" points="245.78,-773.69 243.5,-767.19 241.23,-773.69 245.78,-773.69"/>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="243.5,-700 112.5,-671 243.5,-642 374.5,-671 243.5,-700"/>
+<text text-anchor="middle" x="243.5" y="-667.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">是否指定 &#45;&#45;prepare</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#72859a" d="M243.5,-730.75C243.5,-723.71 243.5,-715.28 243.5,-707.05"/>
+<polygon fill="#72859a" stroke="#72859a" points="245.78,-706.71 243.5,-700.21 241.23,-706.71 245.78,-706.71"/>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M279,-601C279,-601 12,-601 12,-601 6,-601 0,-595 0,-589 0,-589 0,-577 0,-577 0,-571 6,-565 12,-565 12,-565 279,-565 279,-565 285,-565 291,-571 291,-577 291,-577 291,-589 291,-589 291,-595 285,-601 279,-601"/>
+<text text-anchor="middle" x="145.5" y="-579.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">下载数据、按需训练模型、导出 ONNX、冻结基线</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#72859a" d="M218.01,-647.63C203.26,-634.69 184.79,-618.48 170.18,-605.66"/>
+<polygon fill="#72859a" stroke="#72859a" points="171.37,-603.68 164.98,-601.1 168.37,-607.1 171.37,-603.68"/>
+<text text-anchor="middle" x="199.5" y="-619" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M280,-534C280,-534 205,-534 205,-534 199,-534 193,-528 193,-522 193,-522 193,-510 193,-510 193,-504 199,-498 205,-498 205,-498 280,-498 280,-498 286,-498 292,-504 292,-510 292,-510 292,-522 292,-522 292,-528 286,-534 280,-534"/>
+<text text-anchor="middle" x="242.5" y="-512.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">创建报告目录</text>
+</g>
+<!-- D&#45;&gt;F -->
+<g id="edge5" class="edge">
+<title>D&#45;&gt;F</title>
+<path fill="none" stroke="#72859a" d="M270.36,-647.94C292.4,-627.01 317.81,-594.46 303.5,-565 298.29,-554.26 289.37,-545.21 279.95,-537.96"/>
+<polygon fill="#72859a" stroke="#72859a" points="281.27,-536.11 274.68,-534.11 278.59,-539.78 281.27,-536.11"/>
+<text text-anchor="middle" x="313.5" y="-580.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge6" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#72859a" d="M170.99,-564.92C183.36,-556.63 198.34,-546.59 211.39,-537.85"/>
+<polygon fill="#72859a" stroke="#72859a" points="212.71,-539.7 216.85,-534.19 210.18,-535.92 212.71,-539.7"/>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="242.5,-467 118.5,-438 242.5,-409 366.5,-438 242.5,-467"/>
+<text text-anchor="middle" x="242.5" y="-434.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">是否指定 &#45;&#45;smoke</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge7" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#72859a" d="M242.5,-497.75C242.5,-490.71 242.5,-482.28 242.5,-474.05"/>
+<polygon fill="#72859a" stroke="#72859a" points="244.78,-473.71 242.5,-467.21 240.23,-473.71 244.78,-473.71"/>
+</g>
+<!-- H -->
+<g id="node8" class="node">
+<title>H</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M200,-368C200,-368 101,-368 101,-368 95,-368 89,-362 89,-356 89,-356 89,-344 89,-344 89,-338 95,-332 101,-332 101,-332 200,-332 200,-332 206,-332 212,-338 212,-344 212,-344 212,-356 212,-356 212,-362 206,-368 200,-368"/>
+<text text-anchor="middle" x="150.5" y="-346.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">构造冒烟测试命令</text>
+</g>
+<!-- G&#45;&gt;H -->
+<g id="edge8" class="edge">
+<title>G&#45;&gt;H</title>
+<path fill="none" stroke="#72859a" d="M218.33,-414.4C204.48,-401.46 187.2,-385.31 173.55,-372.55"/>
+<polygon fill="#72859a" stroke="#72859a" points="175,-370.79 168.7,-368.01 171.89,-374.11 175,-370.79"/>
+<text text-anchor="middle" x="201.5" y="-386" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- I -->
+<g id="node9" class="node">
+<title>I</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M420,-368C420,-368 249,-368 249,-368 243,-368 237,-362 237,-356 237,-356 237,-344 237,-344 237,-338 243,-332 249,-332 249,-332 420,-332 420,-332 426,-332 432,-338 432,-344 432,-344 432,-356 432,-356 432,-362 426,-368 420,-368"/>
+<text text-anchor="middle" x="334.5" y="-346.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">构造默认测试及覆盖率统计命令</text>
+</g>
+<!-- G&#45;&gt;I -->
+<g id="edge9" class="edge">
+<title>G&#45;&gt;I</title>
+<path fill="none" stroke="#72859a" d="M266.67,-414.4C280.52,-401.46 297.8,-385.31 311.45,-372.55"/>
+<polygon fill="#72859a" stroke="#72859a" points="313.11,-374.11 316.3,-368.01 310,-370.79 313.11,-374.11"/>
+<text text-anchor="middle" x="304.5" y="-386" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- J -->
+<g id="node10" class="node">
+<title>J</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M273.5,-301C273.5,-301 209.5,-301 209.5,-301 203.5,-301 197.5,-295 197.5,-289 197.5,-289 197.5,-277 197.5,-277 197.5,-271 203.5,-265 209.5,-265 209.5,-265 273.5,-265 273.5,-265 279.5,-265 285.5,-271 285.5,-277 285.5,-277 285.5,-289 285.5,-289 285.5,-295 279.5,-301 273.5,-301"/>
+<text text-anchor="middle" x="241.5" y="-279.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">启动 pytest</text>
+</g>
+<!-- H&#45;&gt;J -->
+<g id="edge10" class="edge">
+<title>H&#45;&gt;J</title>
+<path fill="none" stroke="#72859a" d="M174.41,-331.92C185.92,-323.7 199.82,-313.77 211.98,-305.08"/>
+<polygon fill="#72859a" stroke="#72859a" points="213.47,-306.82 217.43,-301.19 210.82,-303.12 213.47,-306.82"/>
+</g>
+<!-- I&#45;&gt;J -->
+<g id="edge11" class="edge">
+<title>I&#45;&gt;J</title>
+<path fill="none" stroke="#72859a" d="M310.07,-331.92C298.3,-323.7 284.09,-313.77 271.66,-305.08"/>
+<polygon fill="#72859a" stroke="#72859a" points="272.73,-303.05 266.09,-301.19 270.12,-306.78 272.73,-303.05"/>
+</g>
+<!-- K -->
+<g id="node11" class="node">
+<title>K</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="241.5,-234 142.5,-205 241.5,-176 340.5,-205 241.5,-234"/>
+<text text-anchor="middle" x="241.5" y="-201.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">测试是否成功</text>
+</g>
+<!-- J&#45;&gt;K -->
+<g id="edge12" class="edge">
+<title>J&#45;&gt;K</title>
+<path fill="none" stroke="#72859a" d="M241.5,-264.75C241.5,-257.71 241.5,-249.28 241.5,-241.05"/>
+<polygon fill="#72859a" stroke="#72859a" points="243.78,-240.71 241.5,-234.21 239.23,-240.71 243.78,-240.71"/>
+</g>
+<!-- L -->
+<g id="node12" class="node">
+<title>L</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M277,-124C277,-124 166,-124 166,-124 160,-124 154,-118 154,-112 154,-112 154,-100 154,-100 154,-94 160,-88 166,-88 166,-88 277,-88 277,-88 283,-88 289,-94 289,-100 289,-100 289,-112 289,-112 289,-118 283,-124 277,-124"/>
+<text text-anchor="middle" x="221.5" y="-102.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">抛出异常，中止流程</text>
+</g>
+<!-- K&#45;&gt;L -->
+<g id="edge13" class="edge">
+<title>K&#45;&gt;L</title>
+<path fill="none" stroke="#72859a" d="M236.03,-177.49C233.01,-162.84 229.29,-144.79 226.37,-130.62"/>
+<polygon fill="#72859a" stroke="#72859a" points="228.55,-129.91 225.01,-124.01 224.09,-130.83 228.55,-129.91"/>
+<text text-anchor="middle" x="237.5" y="-153" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- M -->
+<g id="node13" class="node">
+<title>M</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="425.5,-135 314.5,-106 425.5,-77 536.5,-106 425.5,-135"/>
+<text text-anchor="middle" x="425.5" y="-102.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">是否为冒烟测试</text>
+</g>
+<!-- K&#45;&gt;M -->
+<g id="edge14" class="edge">
+<title>K&#45;&gt;M</title>
+<path fill="none" stroke="#72859a" d="M275.68,-185.98C306.3,-169.84 351.3,-146.12 383.98,-128.89"/>
+<polygon fill="#72859a" stroke="#72859a" points="385.25,-130.79 389.94,-125.75 383.13,-126.77 385.25,-130.79"/>
+<text text-anchor="middle" x="344.5" y="-153" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- N -->
+<g id="node14" class="node">
+<title>N</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M380.5,-36C380.5,-36 350.5,-36 350.5,-36 344.5,-36 338.5,-30 338.5,-24 338.5,-24 338.5,-12 338.5,-12 338.5,-6 344.5,0 350.5,0 350.5,0 380.5,0 380.5,0 386.5,0 392.5,-6 392.5,-12 392.5,-12 392.5,-24 392.5,-24 392.5,-30 386.5,-36 380.5,-36"/>
+<text text-anchor="middle" x="365.5" y="-14.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">结束</text>
+</g>
+<!-- M&#45;&gt;N -->
+<g id="edge15" class="edge">
+<title>M&#45;&gt;N</title>
+<path fill="none" stroke="#72859a" d="M408.79,-81.04C400.13,-68.63 389.62,-53.57 381.12,-41.39"/>
+<polygon fill="#72859a" stroke="#72859a" points="382.96,-40.05 377.37,-36.02 379.23,-42.65 382.96,-40.05"/>
+<text text-anchor="middle" x="400.5" y="-54" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- O -->
+<g id="node15" class="node">
+<title>O</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M539.5,-36C539.5,-36 429.5,-36 429.5,-36 423.5,-36 417.5,-30 417.5,-24 417.5,-24 417.5,-12 417.5,-12 417.5,-6 423.5,0 429.5,0 429.5,0 539.5,0 539.5,0 545.5,0 551.5,-6 551.5,-12 551.5,-12 551.5,-24 551.5,-24 551.5,-30 545.5,-36 539.5,-36"/>
+<text text-anchor="middle" x="484.5" y="-14.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">生成 summary.json</text>
+</g>
+<!-- M&#45;&gt;O -->
+<g id="edge16" class="edge">
+<title>M&#45;&gt;O</title>
+<path fill="none" stroke="#72859a" d="M441.93,-81.04C450.45,-68.63 460.79,-53.57 469.14,-41.39"/>
+<polygon fill="#72859a" stroke="#72859a" points="471.02,-42.66 472.83,-36.02 467.27,-40.09 471.02,-42.66"/>
+<text text-anchor="middle" x="466.5" y="-54" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+</g>
+</svg>
+</figure>
+<p>下面按照程序的执行顺序，一步一步讲解真实源码。</p>
+<h2 id="section-3">3. 导入工具：import</h2>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ai_model_testbench.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ai_model_testbench.io_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">dump</span><span class="p">,</span> <span class="n">read</span>
+</pre></div>
+</div>
+<p>Python 中的 <code>import</code> 就是把别人已经写好的工具引入当前程序，供自己使用。</p>
+<p>这里一共引入了七个工具。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>来源</th>
+<th>用来做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Path</code></td>
+<td>Python 标准库</td>
+<td>操作文件和文件夹路径</td>
+</tr>
+<tr>
+<td><code>argparse</code></td>
+<td>Python 标准库</td>
+<td>理解用户输入的命令</td>
+</tr>
+<tr>
+<td><code>subprocess</code></td>
+<td>Python 标准库</td>
+<td>启动其他程序</td>
+</tr>
+<tr>
+<td><code>sys</code></td>
+<td>Python 标准库</td>
+<td>获取当前 Python 运行环境的信息</td>
+</tr>
+<tr>
+<td><code>load_config</code></td>
+<td>自己的项目</td>
+<td>读取并校验 YAML 配置</td>
+</tr>
+<tr>
+<td><code>dump</code></td>
+<td>自己的项目</td>
+<td>写入 JSON 文件</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>自己的项目</td>
+<td>读取 JSON 文件</td>
+</tr>
+</tbody>
+</table>
+<p>现在不需要专门学习这些库，我们用到哪个就解释哪个。</p>
+<h2 id="section-4">4. 程序到底从哪里开始运行？</h2>
+<p>虽然这段代码位于文件的最后，但我们先看它：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Python 有一个内置变量 <code>__name__</code>。</p>
+<p>当你直接运行这个文件时：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/run_tests.py
+</pre></div>
+</div>
+<p>Python 会将当前文件的 <code>__name__</code> 设置为 <code>&quot;__main__&quot;</code>。</p>
+<p>因此：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>  <span class="c1"># 条件成立</span>
+    <span class="n">main</span><span class="p">()</span>                 <span class="c1"># 执行 main 函数</span>
+</pre></div>
+</div>
+<p>如果其他 Python 文件只是导入 <code>run_tests.py</code> 中的函数，那么这个条件通常不成立，也就不会自动启动测试。</p>
+<p><strong>所以，整个程序的实际业务入口是 <code>main()</code> 函数。</strong></p>
+<h2 id="section-5">5. 第一步：理解用户想干什么（argparse）</h2>
+<h3>5.1 为什么需要命令行参数？</h3>
+<p>我们希望这个程序具有不同的运行模式。</p>
+<p>例如：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="c1"># 默认测试</span>
+python<span class="w"> </span>scripts/run_tests.py
+
+<span class="c1"># 准备数据和模型，再进行测试</span>
+python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--prepare
+
+<span class="c1"># 只执行少量基础测试</span>
+python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--smoke
+
+<span class="c1"># 指定测试报告保存位置</span>
+python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--out<span class="w"> </span>reports/debug
+</pre></div>
+</div>
+<p>这些命令执行的都是同一个文件，但是用户的需求不同。</p>
+<p>问题是：Python 如何知道用户输入了 <code>--prepare</code> 或者 <code>--smoke</code> 呢？</p>
+<p>这就是 <code>argparse</code> 的作用。</p>
+<h3>5.2 创建参数解析器</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul>
+<li><code>def main()</code>：定义一个名为 <code>main</code> 的函数。</li>
+<li><code>-&gt; None</code>：类型注解，表示这个函数没有需要返回的业务结果。</li>
+<li><code>argparse.ArgumentParser()</code>：创建一个参数解析器对象。</li>
+<li><code>parser</code>：用来保存这个对象的变量。</li>
+</ul>
+<p>你可以把 <code>parser</code> 理解成一个负责理解命令行的工具。不过，现在它还不知道你的项目允许用户输入哪些参数。</p>
+<p>因此，我们需要告诉它规则。</p>
+<h3>5.3 注册三个参数</h3>
+<p>真实源码如下：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="s2">&quot;--prepare&quot;</span><span class="p">,</span>
+    <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span>
+    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Create missing data/model/baseline for a fresh checkout&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--out&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;reports&quot;</span><span class="p">))</span>
+<span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--smoke&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code>add_argument()</code> 就是向解析器注册一条规则。</p>
+<p><strong>第一个参数：<code>--prepare</code></strong></p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--prepare&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;...&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code>action=&quot;store_true&quot;</code> 表示这是一个布尔开关。</p>
+<p>用户输入 <code>--prepare</code>，它就是 <code>True</code>；用户不输入，它就是 <code>False</code>。</p>
+<p><code>help</code> 只是这个参数的文字说明。当用户输入 <code>--help</code> 时，Python 会显示它。</p>
+<p><strong>第二个参数：<code>--out</code></strong></p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--out&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;reports&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>这个参数不是一个开关，而是需要接收一个具体的值。</p>
+<p>例如：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--out<span class="w"> </span>reports/debug
+</pre></div>
+</div>
+<ul>
+<li><code>type=Path</code>：将用户输入的字符串转换成 <code>Path</code> 路径对象。</li>
+<li><code>default=Path(&quot;reports&quot;)</code>：如果用户没有指定路径，就默认使用 <code>reports</code> 文件夹。</li>
+</ul>
+<p><strong>第三个参数：<code>--smoke</code></strong></p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--smoke&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>同样是一个布尔开关，用来决定是否仅执行 Smoke Test（冒烟测试）。</p>
+<p>冒烟测试就是先执行少量关键测试，快速判断系统的基本功能是否正常，而不是立刻执行所有测试。</p>
+<h3>5.4 真正解析用户输入</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>注意，前面的 <code>add_argument()</code> 只是定义规则。</p>
+<p>直到执行 <code>parse_args()</code>，程序才真正开始读取用户输入，并按照规则解析。</p>
+<p>例如，用户输入：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--prepare<span class="w"> </span>--out<span class="w"> </span>reports/debug
+</pre></div>
+</div>
+<p>解析结果如下：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">Namespace</span><span class="p">(</span>
+    <span class="n">prepare</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">out</span><span class="o">=</span><span class="n">WindowsPath</span><span class="p">(</span><span class="s1">&#39;reports/debug&#39;</span><span class="p">),</span>
+    <span class="n">smoke</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code>Namespace</code> 是 <code>argparse</code> 提供的一种对象，用于保存解析结果。我们可以通过点号访问里面的属性：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">args</span><span class="o">.</span><span class="n">prepare</span>  <span class="c1"># True</span>
+<span class="n">args</span><span class="o">.</span><span class="n">out</span>      <span class="c1"># WindowsPath(&#39;reports/debug&#39;)</span>
+<span class="n">args</span><span class="o">.</span><span class="n">smoke</span>    <span class="c1"># False</span>
+</pre></div>
+</div>
+<p>下面可以模拟一下实际解析效果。</p>
+<section class="sim" aria-label="argparse 参数解析模拟器"><h3>argparse 参数解析模拟器</h3><div class="checks"><label><input id="prepare" type="checkbox" checked> --prepare</label><label><input id="smoke" type="checkbox"> --smoke</label></div><label for="out">--out 输出目录（留空使用默认值）</label><input id="out" type="text" placeholder="reports/debug"><p class="muted">用户在终端输入的命令</p><pre id="command">python scripts/run_tests.py --prepare</pre><p class="muted">parser.parse_args() 返回的对象</p><pre id="namespace">Namespace(
+    prepare=True,
+    out=WindowsPath('reports'),
+    smoke=False
+)</pre><p class="muted">教学模拟，不会实际执行测试。</p></section>
+<p>到这里，程序就知道用户想做什么了。</p>
+<h2 id="section-6">6. 第二步：读取项目的配置文件</h2>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="n">load_config</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;configs/eon.yaml&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>先理解 <code>Path</code>。</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;configs/eon.yaml&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>这行代码创建了一个路径对象，表示 <code>configs</code> 文件夹下的 <code>eon.yaml</code> 文件。</p>
+<p>它本身并没有读取文件。</p>
+<p>真正读取文件的是项目自己编写的 <code>load_config()</code> 函数。</p>
+<p>你的 <code>eon.yaml</code> 中包含类似这样的配置（节选）：</p>
+<div class="codebox"><div class="codehead"><span>yaml</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">anomaly</span>
+<span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">conv1d</span>
+<span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">device</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
+<span class="nt">backends</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">torch</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ort</span><span class="p p-Indicator">]</span>
+<span class="nt">batch_sizes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">32</span><span class="p p-Indicator">]</span>
+<span class="nt">baseline</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">artifacts/baselines/v1.json</span>
+</pre></div>
+</div>
+<p>读取后，<code>cfg</code> 是一个 Python 字典，可以通过键访问配置：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span>       <span class="c1"># &quot;conv1d&quot;</span>
+<span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;version&quot;</span><span class="p">]</span>     <span class="c1"># &quot;v1&quot;</span>
+<span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;backends&quot;</span><span class="p">]</span>    <span class="c1"># [&quot;torch&quot;, &quot;ort&quot;]</span>
+<span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;batch_sizes&quot;</span><span class="p">]</span> <span class="c1"># [1, 32]</span>
+</pre></div>
+</div>
+<p>这里实际上存在两类参数，不要混淆。</p>
+<table>
+<thead>
+<tr>
+<th>参数来源</th>
+<th>对象</th>
+<th>决定什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户输入的命令行</td>
+<td><code>args</code></td>
+<td>本次运行要做什么</td>
+</tr>
+<tr>
+<td>YAML 配置文件</td>
+<td><code>cfg</code></td>
+<td>使用什么模型、后端、测试配置</td>
+</tr>
+</tbody>
+</table>
+<p>例如，用户通过 <code>args.prepare</code> 决定是否准备模型，而程序通过 <code>cfg[&quot;model&quot;]</code> 决定准备哪个模型。</p>
+<h2 id="section-7">7. 第三步：启动其他 Python 程序</h2>
+<p>在讲解准备数据和模型的代码之前，我们需要认识一个非常重要的函数。</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>这个函数只有三行，却是整个脚本的执行核心。</p>
+<h3>7.1 先理解它是干什么的</h3>
+<p>假设我们调用：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>它的作用就是启动另一个 Python 程序，相当于在终端输入：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/download_data.py
+</pre></div>
+</div>
+<p>也就是说，我们不再需要亲自输入命令，Python 可以帮我们执行命令。</p>
+<h3>7.2 什么是 <code>*args</code>？</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</pre></div>
+</div>
+<p>普通函数通常接收固定数量的参数，而 <code>*args</code> 允许函数接收不固定数量的位置参数。</p>
+<p>例如：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>函数内部收到：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">,)</span>
+</pre></div>
+</div>
+<p>如果调用：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;pytest&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>函数内部收到：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;pytest&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>它们都是元组（tuple）。</p>
+<p>注意，<code>main()</code> 中的 <code>args</code> 是 <code>Namespace</code> 对象，而 <code>run()</code> 中的 <code>args</code> 是元组。它们虽然名字相同，但是属于不同函数的局部变量，完全是两回事。</p>
+<h3>7.3 打印即将执行的命令</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>假设：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;pytest&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>那么 <code>*args</code> 会将元组展开，相当于：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;pytest&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>终端输出：</p>
+<div class="codebox"><div class="codehead"><span>text</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python -m pytest -q
+</pre></div>
+</div>
+<p><code>flush=True</code> 表示立即刷新输出缓冲区，使这条命令尽快显示出来。</p>
+<p>注意，此时只是打印命令，尚未真正执行。</p>
+<h3>7.4 真正执行命令：subprocess.run()</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>我们将这行代码拆开看。</p>
+<p>首先是：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span>
+</pre></div>
+</div>
+<p>它表示当前 Python 解释器的路径，例如：</p>
+<div class="codebox"><div class="codehead"><span>text</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>D:\AI-Model-TestBench\.venv\Scripts\python.exe
+</pre></div>
+</div>
+<p>为什么需要这个路径？</p>
+<p>因为电脑上可能安装了多个 Python 环境，而你的 PyTorch、ONNX Runtime 和 Pytest 都安装在特定环境中。使用当前解释器的路径，可以让新启动的 Python 程序使用相同的解释器。</p>
+<p>接下来：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>假设调用的是：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>那么构造出来的列表就是：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">[</span>
+    <span class="sa">r</span><span class="s2">&quot;D:\AI-Model-TestBench\.venv\Scripts\python.exe&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;scripts/download_data.py&quot;</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>最后将这个列表交给 <code>subprocess.run()</code>。</p>
+<p>Python 就会请求操作系统启动一个新的进程来执行下载脚本。</p>
+<figure class="diagram"><svg role="img" aria-label="流程图" width="272pt" height="270pt"
+ viewBox="0.00 0.00 271.54 270.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 258.52)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M214,-247C214,-247 94,-247 94,-247 88,-247 82,-241 82,-235 82,-235 82,-223 82,-223 82,-217 88,-211 94,-211 94,-211 214,-211 214,-211 220,-211 226,-217 226,-223 226,-223 226,-235 226,-235 226,-241 220,-247 214,-247"/>
+<text text-anchor="middle" x="154" y="-225.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">父进程：run_tests.py</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M168,-170C168,-170 12,-170 12,-170 6,-170 0,-164 0,-158 0,-158 0,-146 0,-146 0,-140 6,-134 12,-134 12,-134 168,-134 168,-134 174,-134 180,-140 180,-146 180,-146 180,-158 180,-158 180,-164 174,-170 168,-170"/>
+<text text-anchor="middle" x="90" y="-148.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">子进程：download_data.py</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#72859a" d="M135.26,-210.94C130.44,-206.26 125.38,-201.07 121,-196 115.55,-189.69 110.07,-182.46 105.27,-175.75"/>
+<polygon fill="#72859a" stroke="#72859a" points="107.01,-174.27 101.41,-170.27 103.29,-176.89 107.01,-174.27"/>
+<text text-anchor="middle" x="160" y="-188" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">subprocess.run()</text>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M157.5,-103C157.5,-103 82.5,-103 82.5,-103 76.5,-103 70.5,-97 70.5,-91 70.5,-91 70.5,-79 70.5,-79 70.5,-73 76.5,-67 82.5,-67 82.5,-67 157.5,-67 157.5,-67 163.5,-67 169.5,-73 169.5,-79 169.5,-79 169.5,-91 169.5,-91 169.5,-97 163.5,-103 157.5,-103"/>
+<text text-anchor="middle" x="120" y="-81.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">执行数据下载</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#72859a" d="M97.88,-133.92C101.37,-126.37 105.52,-117.37 109.28,-109.22"/>
+<polygon fill="#72859a" stroke="#72859a" points="111.41,-110.04 112.07,-103.19 107.28,-108.14 111.41,-110.04"/>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M236.5,-36C236.5,-36 101.5,-36 101.5,-36 95.5,-36 89.5,-30 89.5,-24 89.5,-24 89.5,-12 89.5,-12 89.5,-6 95.5,0 101.5,0 101.5,0 236.5,0 236.5,0 242.5,0 248.5,-6 248.5,-12 248.5,-12 248.5,-24 248.5,-24 248.5,-30 242.5,-36 236.5,-36"/>
+<text text-anchor="middle" x="169" y="-14.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">子进程结束，返回退出码</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#72859a" d="M132.87,-66.92C138.68,-59.22 145.62,-50.01 151.86,-41.74"/>
+<polygon fill="#72859a" stroke="#72859a" points="153.95,-42.75 156.04,-36.19 150.31,-40.01 153.95,-42.75"/>
+</g>
+<!-- D&#45;&gt;A -->
+<g id="edge4" class="edge">
+<title>D&#45;&gt;A</title>
+<path fill="none" stroke="#72859a" d="M178.98,-36.2C196.68,-69.18 229.18,-142.72 201,-196 199,-199.78 196.33,-203.2 193.28,-206.26"/>
+<polygon fill="#72859a" stroke="#72859a" points="191.53,-204.77 188.21,-210.8 194.57,-208.16 191.53,-204.77"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>父进程会等待子进程执行结束，然后才继续执行后面的代码。</p>
+<h3>7.5 check=True 有什么作用？</h3>
+<p>假设我们要依次执行：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/train_autoencoder.py&quot;</span><span class="p">)</span>
+<span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/export_models.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>如果训练失败了，还应该继续导出模型吗？</p>
+<p>显然不应该。</p>
+<p><code>check=True</code> 就是告诉 <code>subprocess.run()</code>：如果子进程返回非零退出码，就抛出异常。</p>
+<table>
+<thead>
+<tr>
+<th>子进程状态</th>
+<th>父进程行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>返回退出码 <code>0</code></td>
+<td>正常继续</td>
+</tr>
+<tr>
+<td>返回非零退出码</td>
+<td>抛出 <code>CalledProcessError</code></td>
+</tr>
+</tbody>
+</table>
+<p>由于你的 <code>run_tests.py</code> 没有捕获这个异常，整个程序也就会中止。</p>
+<p>这个设计叫作 <strong>Fail Fast（快速失败）</strong>，防止上游任务失败之后，下游任务继续处理错误数据。</p>
+<h2 id="section-8">8. 第四步：准备测试所需要的资源</h2>
+<p>现在我们已经理解了 <code>run()</code>，可以继续看 <code>main()</code> 中的代码。</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">prepare</span><span class="p">:</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">)</span>
+
+    <span class="n">manifest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;artifacts/models&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;version&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="s2">&quot;manifest.json&quot;</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">manifest</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/train_autoencoder.py&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="s2">&quot;ort&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">read</span><span class="p">(</span><span class="n">manifest</span><span class="p">)[</span><span class="s2">&quot;files&quot;</span><span class="p">]:</span>
+        <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/export_models.py&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;baseline&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/freeze_baseline.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>这一段代码实际上进行了四项检查或操作。</p>
+<h3>8.1 下载数据</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">prepare</span><span class="p">:</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/download_data.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>如果用户指定了 <code>--prepare</code>，就启动数据下载脚本。</p>
+<p>至于数据已经存在时是否需要重新下载，由 <code>download_data.py</code> 自己负责处理，不是当前文件负责的。</p>
+<h3>8.2 找到模型的 manifest 文件</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">manifest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;artifacts/models&quot;</span><span class="p">)</span> <span class="o">/</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;version&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="s2">&quot;manifest.json&quot;</span>
+</pre></div>
+</div>
+<p>在 <code>Path</code> 对象中，<code>/</code> 不是数学除法，而是用来拼接路径。</p>
+<p>假设：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;model&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;conv1d&quot;</span>
+<span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;version&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;v1&quot;</span>
+</pre></div>
+</div>
+<p>那么最终得到：</p>
+<div class="codebox"><div class="codehead"><span>text</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>artifacts/models/conv1d/v1/manifest.json
+</pre></div>
+</div>
+<p>什么是 Manifest？</p>
+<p>你可以将其理解为<strong>模型的档案文件</strong>，记录模型版本、模型文件、输入输出格式、训练配置、标准化参数、异常检测阈值等信息。</p>
+<h3>8.3 判断是否需要训练模型</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="ow">not</span> <span class="n">manifest</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/train_autoencoder.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code>manifest.exists()</code> 是 <code>Path</code> 对象提供的方法，检查对应文件是否存在，返回 <code>True</code> 或者 <code>False</code>。</p>
+<table>
+<thead>
+<tr>
+<th>manifest.json 是否存在</th>
+<th>程序行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不存在</td>
+<td>启动模型训练</td>
+</tr>
+<tr>
+<td>存在</td>
+<td>跳过模型训练</td>
+</tr>
+</tbody>
+</table>
+<p>为什么这样设计？</p>
+<p>因为模型训练不应该在每次测试时都重新执行。只要已有合适的模型制品，就可以复用。</p>
+<p>这里的 Artifact（制品）指训练产生的模型权重、模型描述文件、ONNX 文件等可供后续使用的产物。</p>
+<h3>8.4 判断是否需要导出 ONNX</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="s2">&quot;ort&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">read</span><span class="p">(</span><span class="n">manifest</span><span class="p">)[</span><span class="s2">&quot;files&quot;</span><span class="p">]:</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/export_models.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code>read()</code> 是项目自己编写的 JSON 读取函数。</p>
+<p>假设读取出的 manifest 内容如下（简化示例）：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="s2">&quot;conv1d&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;version&quot;</span><span class="p">:</span> <span class="s2">&quot;v1&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;files&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;torch&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;model.pt&quot;</span><span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>那么：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">read</span><span class="p">(</span><span class="n">manifest</span><span class="p">)[</span><span class="s2">&quot;files&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>得到：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">{</span><span class="s2">&quot;torch&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;model.pt&quot;</span><span class="p">}}</span>
+</pre></div>
+</div>
+<p>其中只有 PyTorch 模型，没有 <code>ort</code> 记录。</p>
+<p>因此：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="s2">&quot;ort&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">read</span><span class="p">(</span><span class="n">manifest</span><span class="p">)[</span><span class="s2">&quot;files&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>结果为 <code>True</code>，程序启动 ONNX 导出脚本。</p>
+<p>导出后，模型档案中的 <code>files</code> 就会包含 <code>ort</code> 对应的文件信息。</p>
+<h3>8.5 判断是否需要生成基线</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;baseline&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">run</span><span class="p">(</span><span class="s2">&quot;scripts/freeze_baseline.py&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Baseline（基线）就是当前已认可版本的参考测试结果，例如模型精度、推理延迟和输出结果。</p>
+<p>以后模型发生改变时，就可以与基线进行比较，判断新版本有没有退化。</p>
+<p>这也是为什么基线不存在时才需要生成。</p>
+<h3>8.6 这一段代码的工程意义</h3>
+<figure class="diagram"><svg role="img" aria-label="流程图" width="265pt" height="691pt"
+ viewBox="0.00 0.00 265.04 691.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 679.52)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M158.5,-668C158.5,-668 83.5,-668 83.5,-668 77.5,-668 71.5,-662 71.5,-656 71.5,-656 71.5,-644 71.5,-644 71.5,-638 77.5,-632 83.5,-632 83.5,-632 158.5,-632 158.5,-632 164.5,-632 170.5,-638 170.5,-644 170.5,-644 170.5,-656 170.5,-656 170.5,-662 164.5,-668 158.5,-668"/>
+<text text-anchor="middle" x="121" y="-646.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">准备测试资源</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M146.5,-601C146.5,-601 95.5,-601 95.5,-601 89.5,-601 83.5,-595 83.5,-589 83.5,-589 83.5,-577 83.5,-577 83.5,-571 89.5,-565 95.5,-565 95.5,-565 146.5,-565 146.5,-565 152.5,-565 158.5,-571 158.5,-577 158.5,-577 158.5,-589 158.5,-589 158.5,-595 152.5,-601 146.5,-601"/>
+<text text-anchor="middle" x="121" y="-579.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">下载数据</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#72859a" d="M121,-631.92C121,-624.52 121,-615.72 121,-607.7"/>
+<polygon fill="#72859a" stroke="#72859a" points="123.28,-607.69 121,-601.19 118.73,-607.69 123.28,-607.69"/>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="121,-534 7,-505 121,-476 235,-505 121,-534"/>
+<text text-anchor="middle" x="121" y="-501.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">manifest 存在？</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#72859a" d="M121,-564.75C121,-557.71 121,-549.28 121,-541.05"/>
+<polygon fill="#72859a" stroke="#72859a" points="123.28,-540.71 121,-534.21 118.73,-540.71 123.28,-540.71"/>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M102.5,-435C102.5,-435 51.5,-435 51.5,-435 45.5,-435 39.5,-429 39.5,-423 39.5,-423 39.5,-411 39.5,-411 39.5,-405 45.5,-399 51.5,-399 51.5,-399 102.5,-399 102.5,-399 108.5,-399 114.5,-405 114.5,-411 114.5,-411 114.5,-423 114.5,-423 114.5,-429 108.5,-435 102.5,-435"/>
+<text text-anchor="middle" x="77" y="-413.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">训练模型</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#72859a" d="M108.27,-479.13C102.14,-467.13 94.82,-452.83 88.81,-441.07"/>
+<polygon fill="#72859a" stroke="#72859a" points="90.78,-439.94 85.79,-435.19 86.73,-442.01 90.78,-439.94"/>
+<text text-anchor="middle" x="104" y="-453" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="121,-368 0,-339 121,-310 242,-339 121,-368"/>
+<text text-anchor="middle" x="121" y="-335.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">是否有 ort 记录？</text>
+</g>
+<!-- C&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>C&#45;&gt;E</title>
+<path fill="none" stroke="#72859a" d="M124.21,-476.37C126.27,-455.2 128.33,-425.26 127,-399 126.59,-390.89 125.86,-382.17 125.05,-373.99"/>
+<polygon fill="#72859a" stroke="#72859a" points="127.29,-373.51 124.36,-367.27 122.76,-373.97 127.29,-373.51"/>
+<text text-anchor="middle" x="133" y="-414.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge5" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#72859a" d="M86.98,-398.75C91.81,-390.41 97.76,-380.15 103.32,-370.54"/>
+<polygon fill="#72859a" stroke="#72859a" points="105.43,-371.44 106.72,-364.67 101.49,-369.16 105.43,-371.44"/>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M105.5,-269C105.5,-269 42.5,-269 42.5,-269 36.5,-269 30.5,-263 30.5,-257 30.5,-257 30.5,-245 30.5,-245 30.5,-239 36.5,-233 42.5,-233 42.5,-233 105.5,-233 105.5,-233 111.5,-233 117.5,-239 117.5,-245 117.5,-245 117.5,-257 117.5,-257 117.5,-263 111.5,-269 105.5,-269"/>
+<text text-anchor="middle" x="74" y="-247.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">导出 ONNX</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge6" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#72859a" d="M107.41,-313.13C100.85,-301.13 93.03,-286.83 86.61,-275.07"/>
+<polygon fill="#72859a" stroke="#72859a" points="88.51,-273.8 83.39,-269.19 84.51,-275.98 88.51,-273.8"/>
+<text text-anchor="middle" x="103" y="-287" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<polygon fill="#e4edf4" stroke="#8095aa" points="121,-202 10,-173 121,-144 232,-173 121,-202"/>
+<text text-anchor="middle" x="121" y="-169.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">基线文件存在？</text>
+</g>
+<!-- E&#45;&gt;G -->
+<g id="edge7" class="edge">
+<title>E&#45;&gt;G</title>
+<path fill="none" stroke="#72859a" d="M125.74,-310.82C128.85,-289.63 132.01,-259.45 130,-233 129.38,-224.77 128.27,-215.94 127.04,-207.69"/>
+<polygon fill="#72859a" stroke="#72859a" points="129.23,-207 125.98,-200.92 124.74,-207.7 129.23,-207"/>
+<text text-anchor="middle" x="136" y="-248.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge8" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#72859a" d="M84.67,-232.75C89.92,-224.26 96.4,-213.77 102.44,-204.02"/>
+<polygon fill="#72859a" stroke="#72859a" points="104.44,-205.1 105.92,-198.38 100.57,-202.71 104.44,-205.1"/>
+</g>
+<!-- H -->
+<g id="node8" class="node">
+<title>H</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M102.5,-103C102.5,-103 51.5,-103 51.5,-103 45.5,-103 39.5,-97 39.5,-91 39.5,-91 39.5,-79 39.5,-79 39.5,-73 45.5,-67 51.5,-67 51.5,-67 102.5,-67 102.5,-67 108.5,-67 114.5,-73 114.5,-79 114.5,-79 114.5,-91 114.5,-91 114.5,-97 108.5,-103 102.5,-103"/>
+<text text-anchor="middle" x="77" y="-81.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">生成基线</text>
+</g>
+<!-- G&#45;&gt;H -->
+<g id="edge9" class="edge">
+<title>G&#45;&gt;H</title>
+<path fill="none" stroke="#72859a" d="M108.27,-147.13C102.14,-135.13 94.82,-120.83 88.81,-109.07"/>
+<polygon fill="#72859a" stroke="#72859a" points="90.78,-107.94 85.79,-103.19 86.73,-110.01 90.78,-107.94"/>
+<text text-anchor="middle" x="104" y="-121" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">否</text>
+</g>
+<!-- I -->
+<g id="node9" class="node">
+<title>I</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M146.5,-36C146.5,-36 95.5,-36 95.5,-36 89.5,-36 83.5,-30 83.5,-24 83.5,-24 83.5,-12 83.5,-12 83.5,-6 89.5,0 95.5,0 95.5,0 146.5,0 146.5,0 152.5,0 158.5,-6 158.5,-12 158.5,-12 158.5,-24 158.5,-24 158.5,-30 152.5,-36 146.5,-36"/>
+<text text-anchor="middle" x="121" y="-14.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">准备完成</text>
+</g>
+<!-- G&#45;&gt;I -->
+<g id="edge10" class="edge">
+<title>G&#45;&gt;I</title>
+<path fill="none" stroke="#72859a" d="M124.33,-144.8C126.5,-123.6 128.65,-93.42 127,-67 126.51,-59.17 125.58,-50.66 124.6,-43.02"/>
+<polygon fill="#72859a" stroke="#72859a" points="126.81,-42.42 123.69,-36.28 122.3,-43.03 126.81,-42.42"/>
+<text text-anchor="middle" x="133" y="-82.5" font-family="Noto Sans CJK SC" font-size="10.00" fill="#34495e">是</text>
+</g>
+<!-- H&#45;&gt;I -->
+<g id="edge11" class="edge">
+<title>H&#45;&gt;I</title>
+<path fill="none" stroke="#72859a" d="M88.56,-66.92C93.77,-59.22 100.01,-50.01 105.61,-41.74"/>
+<polygon fill="#72859a" stroke="#72859a" points="107.6,-42.85 109.36,-36.19 103.84,-40.3 107.6,-42.85"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>这种设计避免了不必要的重复训练、重复导出和重复生成基线。</p>
+<p>不过，这里只是进行初步的存在性检查，并不代表文件一定完整、有效。更深入的文件完整性和模型契约检查由项目其他模块负责。</p>
+<h2 id="section-9">9. 第五步：创建测试报告文件夹</h2>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">target</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">out</span>
+<span class="n">target</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>前面讲过，<code>args.out</code> 是用户指定的输出路径。</p>
+<p>假设用户没有指定 <code>--out</code>，那么：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">target</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;reports&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>调用 <code>mkdir()</code> 可以创建对应文件夹。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parents=True</code></td>
+<td>如果上级目录不存在，也一起创建</td>
+</tr>
+<tr>
+<td><code>exist_ok=True</code></td>
+<td>如果目录已经存在，不因为这一点报错</td>
+</tr>
+</tbody>
+</table>
+<p>比如用户指定：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/run_tests.py<span class="w"> </span>--out<span class="w"> </span>reports/experiment01
+</pre></div>
+</div>
+<p>即使 <code>reports</code> 文件夹原本不存在，也可以一次性创建：</p>
+<div class="codebox"><div class="codehead"><span>text</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>reports/
+└── experiment01/
+</pre></div>
+</div>
+<p>后续测试报告就会保存到该目录。</p>
+<h2 id="section-10">10. 第六步：构造 pytest 测试命令</h2>
+<p><strong>这是整个文件与自动化测试框架真正连接起来的地方。</strong></p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">options</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">&quot;-m&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;pytest&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;-q&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;--config&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;configs/eon.yaml&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;--results&quot;</span><span class="p">,</span>
+    <span class="nb">str</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;results.json&quot;</span><span class="p">),</span>
+    <span class="sa">f</span><span class="s2">&quot;--html=</span><span class="si">{</span><span class="n">target</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;eon.html&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;--self-contained-html&quot;</span><span class="p">,</span>
+    <span class="sa">f</span><span class="s2">&quot;--junitxml=</span><span class="si">{</span><span class="n">target</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;eon.xml&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>不要被这段代码吓到，它本质上只是一个字符串列表。</p>
+<p>如果 <code>target = Path(&quot;reports&quot;)</code>，那么这个列表最终表示的命令相当于：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>--config<span class="w"> </span>configs/eon.yaml<span class="w"> </span>--results<span class="w"> </span>reports/results.json<span class="w"> </span>--html<span class="o">=</span>reports/eon.html<span class="w"> </span>--self-contained-html<span class="w"> </span>--junitxml<span class="o">=</span>reports/eon.xml
+</pre></div>
+</div>
+<p>每个参数都有自己的用途。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-m pytest</code></td>
+<td>将 pytest 作为 Python 模块运行</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>-q</code></td>
+<td>减少终端输出</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td><code>--config</code></td>
+<td>指定项目测试配置</td>
+<td>项目自定义</td>
+</tr>
+<tr>
+<td><code>--results</code></td>
+<td>指定 JSON 测试结果位置</td>
+<td>项目自定义</td>
+</tr>
+<tr>
+<td><code>--html</code></td>
+<td>生成 HTML 测试报告</td>
+<td>pytest-html 插件</td>
+</tr>
+<tr>
+<td><code>--self-contained-html</code></td>
+<td>生成尽可能独立的 HTML 报告</td>
+<td>pytest-html 插件</td>
+</tr>
+<tr>
+<td><code>--junitxml</code></td>
+<td>生成机器可读取的 XML 测试报告</td>
+<td>pytest</td>
+</tr>
+</tbody>
+</table>
+<p>这里你可能会有一个疑问：</p>
+<p>为什么 pytest 能够识别 <code>--config</code> 和 <code>--results</code>？</p>
+<p>因为你的项目在 <code>conftest.py</code> 中注册了这些自定义参数。</p>
+<p>这个知识点暂时记住即可，学习 <code>conftest.py</code> 时再详细展开。</p>
+<h2 id="section-11">11. 第七步：区分冒烟测试和默认测试</h2>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">smoke</span><span class="p">:</span>
+    <span class="n">options</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;smoke&quot;</span><span class="p">]</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">options</span> <span class="o">+=</span> <span class="p">[</span>
+        <span class="s2">&quot;--cov=ai_model_testbench&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--cov-branch&quot;</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">&quot;--cov-report=html:</span><span class="si">{</span><span class="n">target</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;coverage&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">&quot;--cov-report=json:</span><span class="si">{</span><span class="n">target</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;coverage.json&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--cov-report=term&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+</pre></div>
+</div>
+<p><code>options += [...]</code> 表示向已有列表追加新的元素。</p>
+<p>如果指定了 <code>--smoke</code>，就追加：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;smoke&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>最终 pytest 只运行具有 <code>smoke</code> 标记的测试用例。</p>
+<p>注意，这里存在两个含义不同的 <code>-m</code>：</p>
+<div class="codebox"><div class="codehead"><span>bash</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span>smoke
+</pre></div>
+</div>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一个 <code>-m</code></td>
+<td>Python 的参数：运行指定模块</td>
+</tr>
+<tr>
+<td>第二个 <code>-m</code></td>
+<td>Pytest 的参数：筛选指定标记的测试</td>
+</tr>
+</tbody>
+</table>
+<p>如果没有指定 <code>--smoke</code>，则增加代码覆盖率统计相关参数。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cov=ai_model_testbench</code></td>
+<td>统计指定代码包的覆盖率</td>
+</tr>
+<tr>
+<td><code>--cov-branch</code></td>
+<td>同时统计分支覆盖率</td>
+</tr>
+<tr>
+<td><code>--cov-report=html:...</code></td>
+<td>生成可视化覆盖率报告</td>
+</tr>
+<tr>
+<td><code>--cov-report=json:...</code></td>
+<td>生成 JSON 覆盖率数据</td>
+</tr>
+<tr>
+<td><code>--cov-report=term</code></td>
+<td>在终端展示覆盖率</td>
+</tr>
+</tbody>
+</table>
+<p>你简历中的 P0 行覆盖率 97.82%、分支覆盖率 93.69%，就是通过这类覆盖率统计获得的。</p>
+<p>覆盖率具体是什么，我们后面学习测试体系的时候再展开。</p>
+<h2 id="section-12">12. 第八步：真正开始测试</h2>
+<p>前面所有步骤都在进行准备，直到这里才真正启动 pytest。</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">dump</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;command.json&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">options</span><span class="p">])</span>
+<span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">options</span><span class="p">)</span>
+</pre></div>
+</div>
+<h3>保存命令</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">dump</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;command.json&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">options</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><code>dump()</code> 是项目自己的 JSON 写入函数。</p>
+<p>它将本次测试的命令参数保存到 <code>command.json</code>。</p>
+<p>这样做是为了记录这次实验到底是如何执行的，方便后续追踪和复现。</p>
+<h3>执行测试</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">run</span><span class="p">(</span><span class="o">*</span><span class="n">options</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>这里再次出现了 <code>*</code>，表示将列表中的元素展开成位置参数。</p>
+<p>我们已经学过 <code>run()</code> 的实现：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>现在将两个函数串起来：</p>
+<figure class="diagram"><svg role="img" aria-label="流程图" width="159pt" height="455pt"
+ viewBox="0.00 0.00 159.04 455.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 443.52)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M87.5,-432C87.5,-432 48.5,-432 48.5,-432 42.5,-432 36.5,-426 36.5,-420 36.5,-420 36.5,-408 36.5,-408 36.5,-402 42.5,-396 48.5,-396 48.5,-396 87.5,-396 87.5,-396 93.5,-396 99.5,-402 99.5,-408 99.5,-408 99.5,-420 99.5,-420 99.5,-426 93.5,-432 87.5,-432"/>
+<text text-anchor="middle" x="68" y="-410.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">main()</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M117.5,-366C117.5,-366 18.5,-366 18.5,-366 12.5,-366 6.5,-360 6.5,-354 6.5,-354 6.5,-342 6.5,-342 6.5,-336 12.5,-330 18.5,-330 18.5,-330 117.5,-330 117.5,-330 123.5,-330 129.5,-336 129.5,-342 129.5,-342 129.5,-354 129.5,-354 129.5,-360 123.5,-366 117.5,-366"/>
+<text text-anchor="middle" x="68" y="-344.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">构造 options 列表</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#72859a" d="M68,-395.85C68,-388.82 68,-380.56 68,-372.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-372.7 68,-366.2 65.73,-372.7 70.28,-372.7"/>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M107,-300C107,-300 29,-300 29,-300 23,-300 17,-294 17,-288 17,-288 17,-276 17,-276 17,-270 23,-264 29,-264 29,-264 107,-264 107,-264 113,-264 119,-270 119,-276 119,-276 119,-288 119,-288 119,-294 113,-300 107,-300"/>
+<text text-anchor="middle" x="68" y="-278.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">run(*options)</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#72859a" d="M68,-329.85C68,-322.82 68,-314.56 68,-306.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-306.7 68,-300.2 65.73,-306.7 70.28,-306.7"/>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M116,-234C116,-234 20,-234 20,-234 14,-234 8,-228 8,-222 8,-222 8,-210 8,-210 8,-204 14,-198 20,-198 20,-198 116,-198 116,-198 122,-198 128,-204 128,-210 128,-210 128,-222 128,-222 128,-228 122,-234 116,-234"/>
+<text text-anchor="middle" x="68" y="-212.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">subprocess.run()</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#72859a" d="M68,-263.85C68,-256.82 68,-248.56 68,-240.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-240.7 68,-234.2 65.73,-240.7 70.28,-240.7"/>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M119.5,-168C119.5,-168 16.5,-168 16.5,-168 10.5,-168 4.5,-162 4.5,-156 4.5,-156 4.5,-144 4.5,-144 4.5,-138 10.5,-132 16.5,-132 16.5,-132 119.5,-132 119.5,-132 125.5,-132 131.5,-138 131.5,-144 131.5,-144 131.5,-156 131.5,-156 131.5,-162 125.5,-168 119.5,-168"/>
+<text text-anchor="middle" x="68" y="-146.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">启动 pytest 子进程</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#72859a" d="M68,-197.85C68,-190.82 68,-182.56 68,-174.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-174.7 68,-168.2 65.73,-174.7 70.28,-174.7"/>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M124,-102C124,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 124,-66 124,-66 130,-66 136,-72 136,-78 136,-78 136,-90 136,-90 136,-96 130,-102 124,-102"/>
+<text text-anchor="middle" x="68" y="-80.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">pytest 执行测试用例</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#72859a" d="M68,-131.85C68,-124.82 68,-116.56 68,-108.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-108.7 68,-102.2 65.73,-108.7 70.28,-108.7"/>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="#f3f7fa" stroke="#8095aa" d="M105.5,-36C105.5,-36 30.5,-36 30.5,-36 24.5,-36 18.5,-30 18.5,-24 18.5,-24 18.5,-12 18.5,-12 18.5,-6 24.5,0 30.5,0 30.5,0 105.5,0 105.5,0 111.5,0 117.5,-6 117.5,-12 117.5,-12 117.5,-24 117.5,-24 117.5,-30 111.5,-36 105.5,-36"/>
+<text text-anchor="middle" x="68" y="-14.9" font-family="Noto Sans CJK SC" font-size="12.00" fill="#21384b">生成测试报告</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#72859a" d="M68,-65.85C68,-58.82 68,-50.56 68,-42.95"/>
+<polygon fill="#72859a" stroke="#72859a" points="70.28,-42.7 68,-36.2 65.73,-42.7 70.28,-42.7"/>
+</g>
+</g>
+</svg>
+</figure>
+<p>到这里，整个测试平台才开始真正运行。</p>
+<h2 id="section-13">13. 第九步：汇总测试结果</h2>
+<p>最后一段源码：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="k">if</span> <span class="ow">not</span> <span class="n">args</span><span class="o">.</span><span class="n">smoke</span><span class="p">:</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;results.json&quot;</span><span class="p">)</span>
+    <span class="n">cov</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;coverage.json&quot;</span><span class="p">)[</span><span class="s2">&quot;totals&quot;</span><span class="p">]</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+    <span class="n">dump</span><span class="p">(</span>
+        <span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;summary.json&quot;</span><span class="p">,</span>
+        <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">statuses</span><span class="o">=</span><span class="n">report</span><span class="p">[</span><span class="s2">&quot;summary&quot;</span><span class="p">],</span>
+            <span class="n">groups</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;group&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">])),</span>
+            <span class="n">parametrized</span><span class="o">=</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;parametrized&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">]),</span>
+            <span class="n">lines</span><span class="o">=</span><span class="n">cov</span><span class="p">[</span><span class="s2">&quot;covered_lines&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;num_statements&quot;</span><span class="p">],</span>
+            <span class="n">branches</span><span class="o">=</span><span class="n">cov</span><span class="p">[</span><span class="s2">&quot;covered_branches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;num_branches&quot;</span><span class="p">],</span>
+            <span class="n">commit</span><span class="o">=</span><span class="n">report</span><span class="p">[</span><span class="s2">&quot;environment&quot;</span><span class="p">][</span><span class="s2">&quot;commit&quot;</span><span class="p">],</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<p>这段代码看起来比较复杂，但它只是在做一件事：</p>
+<p><strong>从详细报告中提取重要数据，生成一份简洁的汇总报告。</strong></p>
+<p>首先读取两份报告：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">report</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;results.json&quot;</span><span class="p">)</span>
+<span class="n">cov</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="s2">&quot;coverage.json&quot;</span><span class="p">)[</span><span class="s2">&quot;totals&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<ul>
+<li><code>report</code>：测试执行结果。</li>
+<li><code>cov</code>：代码覆盖率统计结果。</li>
+</ul>
+<p>接下来提取六项信息：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>statuses</code></td>
+<td>测试通过、失败等状态汇总</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>不同测试类别的用例数量</td>
+</tr>
+<tr>
+<td><code>parametrized</code></td>
+<td>参数化测试用例数量</td>
+</tr>
+<tr>
+<td><code>lines</code></td>
+<td>代码行覆盖率</td>
+</tr>
+<tr>
+<td><code>branches</code></td>
+<td>分支覆盖率</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>本次测试对应的 Git Commit</td>
+</tr>
+</tbody>
+</table>
+<p>其中有几个 Python 基础知识值得解释。</p>
+<h3>13.1 Counter：自动统计数量</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">Counter</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;group&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>假设测试结果中有以下三条记录（教学示例）：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">&quot;group&quot;</span><span class="p">:</span> <span class="s2">&quot;unit&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;group&quot;</span><span class="p">:</span> <span class="s2">&quot;unit&quot;</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">&quot;group&quot;</span><span class="p">:</span> <span class="s2">&quot;model&quot;</span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>那么：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;group&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>就是依次取出每条测试记录的 <code>group</code>。</p>
+<p>交给 <code>Counter()</code> 后，就会统计每个类别出现的次数：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">Counter</span><span class="p">({</span><span class="s2">&quot;unit&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>再通过 <code>dict()</code> 转换成普通字典：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="p">{</span><span class="s2">&quot;unit&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+</pre></div>
+</div>
+<h3>13.2 sum：计算参数化测试数量</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;parametrized&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>假设三条测试记录的 <code>parametrized</code> 分别为：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span>
+</pre></div>
+</div>
+<p>Python 中 <code>True</code> 在数值运算中相当于 <code>1</code>，<code>False</code> 相当于 <code>0</code>。</p>
+<p>因此：</p>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="nb">sum</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">])</span>  <span class="c1"># 2</span>
+</pre></div>
+</div>
+<p>就统计出了参数化测试的数量。</p>
+<h3>13.3 计算覆盖率</h3>
+<div class="codebox"><div class="codehead"><span>python</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span><span class="n">lines</span> <span class="o">=</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;covered_lines&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;num_statements&quot;</span><span class="p">]</span>
+<span class="n">branches</span> <span class="o">=</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;covered_branches&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="n">cov</span><span class="p">[</span><span class="s2">&quot;num_branches&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>根据项目已有实验记录：</p>
+<div class="formula">行覆盖率 = <span class="fraction"><span>762</span><span>779</span></span> = 97.82%</div>
+<div class="formula">分支覆盖率 = <span class="fraction"><span>193</span><span>206</span></span> = 93.69%</div>
+<p>最后通过 <code>dump()</code> 将这些信息保存为 <code>summary.json</code>。</p>
+<p>至此，整个程序运行结束。</p>
+<hr />
+<h2 id="section-14">14. 最终生成了哪些东西？</h2>
+<p>默认测试成功运行后，报告目录中包含：</p>
+<div class="codebox"><div class="codehead"><span>text</span><button type="button" class="copy">复制代码</button></div><div class="highlight"><pre><span></span>reports/
+├── command.json       # 本次运行的命令
+├── results.json       # 详细测试结果
+├── eon.html           # 可视化测试报告
+├── eon.xml            # JUnit XML 测试报告
+├── coverage.json      # 代码覆盖率数据
+├── coverage/          # HTML 代码覆盖率报告
+└── summary.json       # 测试结果汇总
+</pre></div>
+</div>
+<p>这些文件面向不同的使用场景。例如，工程师可以直接阅读 HTML 报告，其他程序可以解析 JSON，而 CI/CD 系统可以消费 JUnit XML 测试报告。</p>
+<h2 id="section-15">15. 重新认识整个代码</h2>
+<p>现在再回过头看这个文件，你会发现它的逻辑其实很简单。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>核心代码</th>
+<th>白话理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 接收需求</td>
+<td><code>parser.parse_args()</code></td>
+<td>用户想干什么？</td>
+</tr>
+<tr>
+<td>② 读取配置</td>
+<td><code>load_config()</code></td>
+<td>要测试什么模型？</td>
+</tr>
+<tr>
+<td>③ 准备资源</td>
+<td><code>if args.prepare</code></td>
+<td>数据和模型准备好了吗？</td>
+</tr>
+<tr>
+<td>④ 创建目录</td>
+<td><code>target.mkdir()</code></td>
+<td>结果放在哪里？</td>
+</tr>
+<tr>
+<td>⑤ 构造命令</td>
+<td><code>options = [...]</code></td>
+<td>具体如何测试？</td>
+</tr>
+<tr>
+<td>⑥ 执行测试</td>
+<td><code>run(*options)</code></td>
+<td>开始干活</td>
+</tr>
+<tr>
+<td>⑦ 汇总结果</td>
+<td><code>dump(...)</code></td>
+<td>测试结果怎么样？</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-16">16. 本节需要掌握的知识</h2>
+<p>不必现在就学会整个 Pytest 框架，也不必深入学习操作系统进程管理。</p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>知识</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td><code>run_tests.py</code> 的完整执行流程</td>
+<td>核心</td>
+</tr>
+<tr>
+<td>P0</td>
+<td><code>argparse</code> 如何解析用户命令</td>
+<td>核心</td>
+</tr>
+<tr>
+<td>P0</td>
+<td><code>subprocess.run()</code> 如何启动其他程序</td>
+<td>核心</td>
+</tr>
+<tr>
+<td>P0</td>
+<td><code>sys.executable</code> 与 <code>check=True</code></td>
+<td>工程设计</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>如何构造并执行 pytest 命令</td>
+<td>核心</td>
+</tr>
+<tr>
+<td>P1</td>
+<td><code>Path</code>、<code>*args</code>、<code>Namespace</code></td>
+<td>基础知识</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>JSON 读写、<code>Counter</code>、<code>sum</code></td>
+<td>基础知识</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>更复杂的子进程管理</td>
+<td>暂不学习</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-17">17. 检验一下自己是否理解了</h2>
+<div class="quiz"><b>1. 如果不输入 --prepare，还会重新训练模型吗？</b><details><summary>查看答案</summary><p>不会。程序直接跳过资源准备分支，进入测试流程。</p></details></div>
+<div class="quiz"><b>2. 为什么 run() 中使用 sys.executable？</b><details><summary>查看答案</summary><p>让子进程使用当前 Python 解释器，降低环境不一致导致的依赖错误。</p></details></div>
+<div class="quiz"><b>3. 模型训练失败后，程序为什么不会继续导出模型？</b><details><summary>查看答案</summary><p>check=True 会在子进程返回非零退出码时抛出异常，而当前脚本没有捕获该异常。</p></details></div>
+<div class="quiz"><b>4. args 和 cfg 有什么区别？</b><details><summary>查看答案</summary><p>args 保存用户输入的命令行参数，cfg 保存 YAML 文件中的项目配置。</p></details></div>
+<div class="quiz"><b>5. run_tests.py 自己负责执行具体测试用例吗？</b><details><summary>查看答案</summary><p>不负责。它构造命令并通过 subprocess 启动 pytest，具体测试逻辑由测试框架和测试文件负责。</p></details></div>
+<div class="quiz"><b>6. 为什么要保存 command.json？</b><details><summary>查看答案</summary><p>记录本次测试使用的命令参数，方便追踪和复现。</p></details></div>
+<hr />
+<p>以上讲解基于你 GitHub 仓库中的真实 <code>run_tests.py</code> 源码。涉及具体对象、路径和测试记录的简化示例仅用于辅助理解，本次没有重新运行测试。</p>
+<p><strong>你现在最需要建立的认识是：</strong></p>
+<p><code>run_tests.py</code> 是整个自动化测试平台的总指挥，而 <code>conftest.py</code> 才是 Pytest 自动化测试机制的核心入口。</p>
+<p>前者负责决定什么时候启动测试、如何启动测试；后者负责决定测试启动以后，如何加载配置、准备资源、生成测试用例以及收集测试结果。</p>
+<p>这两个文件理解之后，你就真正开始理解 TestBench 的工程架构了。</p>
+</article><div class="foot">完整课程存档 · 本地离线网页 · 交互模拟不执行实际测试</div></main><script>
+const $=id=>document.getElementById(id);function update(){const p=$('prepare').checked,s=$('smoke').checked,o=$('out').value.trim();$('command').textContent='python scripts/run_tests.py'+(p?' --prepare':'')+(s?' --smoke':'')+(o?' --out "'+o+'"':'');$('namespace').textContent=`Namespace(\n    prepare=${p?'True':'False'},\n    out=WindowsPath('${o||'reports'}'),\n    smoke=${s?'True':'False'}\n)`;}['prepare','smoke','out'].forEach(id=>$(id).addEventListener('input',update));update();
+$('theme').addEventListener('click',()=>{document.documentElement.classList.toggle('dark');$('theme').textContent=document.documentElement.classList.contains('dark')?'浅色模式':'深色模式'});
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.closest('.codebox').querySelector('pre').innerText;try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(t);else{const e=document.createElement('textarea');e.value=t;document.body.appendChild(e);e.select();if(!document.execCommand('copy'))throw new Error('copy');e.remove()}b.textContent='已复制'}catch{b.textContent='请手动选中复制'}setTimeout(()=>b.textContent='复制代码',1500)}));
+if('IntersectionObserver' in window){const obs=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-5% 0px -75% 0px'});document.querySelectorAll('h2[id]').forEach(e=>obs.observe(e))}
+</script></body></html>

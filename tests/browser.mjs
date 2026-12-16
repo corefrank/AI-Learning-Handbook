@@ -1,0 +1,166 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const dev=process.argv.includes('--dev')
+const origin=process.env.URL||'http://127.0.0.1:'+(dev?5173:4173)
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
+const p=await browser.newPage({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']})
+p.setDefaultTimeout(18000)
+const errors=[],external=[]
+p.on('pageerror',e=>errors.push(e.message))
+await p.route('**/*',r=>{
+  if(new URL(r.request().url()).origin===origin)return r.continue()
+  external.push(r.request().url())
+  return r.abort()
+})
+const el=s=>p.locator(s).first()
+const button=name=>p.getByRole('button',{name,exact:true}).first()
+const chapter='/projects/testbench/module-01/lesson-01/run-tests.html'
+async function loaded(){
+  await p.locator('.diagram svg').nth(3).waitFor()
+  await p.waitForTimeout(280)
+}
+async function search(q){
+  await p.keyboard.press('Control+k')
+  await el('.library input').fill(q)
+  await el('.results a').waitFor()
+  assert.ok((await el('.results a').innerText()).toLowerCase().includes(q.toLowerCase()))
+  await p.keyboard.press('Escape')
+}
+let temp
+try{
+  await p.goto(origin+chapter)
+  await loaded()
+  assert.equal(await p.locator('.article h2').count(),17)
+  assert.equal(await p.locator('.outline a').count(),17)
+  assert.equal(await p.locator('.katex').count(),2)
+  assert.equal(await p.locator('.quiz').count(),6)
+  assert.equal(await p.locator('.tree .row.selected').innerText(),'run_tests.py')
+  assert.equal(await p.locator('.tree .ancestor').count(),3)
+  await button('模块一').press('Enter')
+  await p.reload();await loaded()
+  assert.equal(await button('模块一').getAttribute('aria-expanded'),'false')
+  await button('模块一').click()
+  assert.equal(await el('.outline .active').innerText(),'1. 为什么需要这个文件？')
+  for(const q of ['冒烟测试','Pytest','load_config'])await search(q)
+  console.log('PASS 目录树、折叠记忆、17 节、图表和公式、中英文及标识符搜索')
+  await el('button.copy').click()
+  await el('.copy.copied').waitFor()
+  assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/python scripts\/download_data.py/)
+  assert.notEqual(await el('pre .line span').evaluate(x=>getComputedStyle(x).color),await el('pre .line span:nth-child(2)').evaluate(x=>getComputedStyle(x).color))
+  await el('.archive').click()
+  await el('iframe').waitFor()
+  assert.equal(await el('iframe').getAttribute('sandbox'),'')
+  await p.keyboard.press('Escape')
+  await button('收藏章节').click()
+  await el('.level select').selectOption({label:'学习中'})
+  const width=()=>el('article').evaluate(e=>e.clientWidth)
+  const normal=await width()
+  await button('全宽').click();assert.ok(await width()>normal)
+  await button('纸张').click();assert.ok(await width()<normal)
+  await button('切换主题').click();await button('深色').click()
+  await el('html.dark').waitFor()
+  await button('课程侧栏').click()
+  assert.equal(await p.locator('.sidebar').count(),0)
+  await button('课程侧栏').click()
+  await button('本章目录').click()
+  assert.equal(await p.locator('.outline').count(),0)
+  await button('本章目录').click()
+  await p.locator('.outline a').nth(4).click()
+  await p.waitForFunction(()=>document.querySelector('.outline .active')?.innerText.startsWith('5.'))
+  await el('.sim input[type=text]').fill('results one')
+  await p.locator('.sim input').nth(1).check()
+  assert.match(await el('.sim').innerText(),/--smoke --out "results one"/)
+  assert.match(await el('.sim').innerText(),/smoke=True/)
+  await el('.quiz summary').click()
+  assert.match(await el('.quiz').innerText(),/资源准备分支/)
+  await p.evaluate(()=>document.querySelectorAll('h2')[9].scrollIntoView())
+  await p.waitForTimeout(400)
+  const percent=await el('.meter b').innerText()
+  assert.ok(parseInt(percent)>20)
+  await p.reload();await loaded()
+  await p.waitForFunction(()=>document.querySelector('.outline .active')?.innerText.startsWith('10.'))
+  assert.ok(Math.abs(parseInt(await el('.meter b').innerText())-parseInt(percent))<3)
+  assert.equal(await el('.level select').inputValue(),'学习中')
+  assert.equal(await button('收藏章节').getAttribute('aria-pressed'),'true')
+  assert.equal(await button('纸张').getAttribute('aria-pressed'),'true')
+  await el('html.dark').waitFor()
+  await p.keyboard.press('Control+k')
+  await el('.library input').fill('load_config')
+  await p.keyboard.press('Enter')
+  await p.waitForFunction(()=>document.querySelector('.outline .active')?.innerText.startsWith('3.'))
+  for(const name of ['我的收藏','最近阅读']){
+    await button(name).click()
+    assert.match(await el('.results a').innerText(),/run_tests/)
+    await p.keyboard.press('Escape')
+  }
+  console.log('PASS 复制、三种宽度、主题、双侧栏、归档、目录定位、模拟器、答案、进度和收藏')
+  await button('标宽').click()
+  await button('切换主题').click();await button('浅色').click()
+  if(dev){
+    temp=fs.mkdtempSync(path.resolve('docs/projects/zz-check-'))
+    const id='projects/'+path.basename(temp)
+    const root=id+'/m1/l1/deep'
+    const input=fs.mkdtempSync(path.resolve('imports/check-'))
+    const write=(name,text)=>fs.writeFileSync(path.join(input,name),text)
+    const add=(...args)=>{
+      const r=spawnSync(process.execPath,['scripts/course.mjs',...args],{encoding:'utf8'})
+      assert.equal(r.status,0,r.stderr)
+    }
+    try{
+      write('demo.svg','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="30"><rect width="90" height="20" fill="red"/></svg>')
+      write('dot.png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'))
+      write('temp.md',[
+        '# 临时验收','## 临时标题','测试词 ValidateSearchXYZ','![[demo.svg]]','![点](dot.png)',
+        '公式 $x^2$','[[../index|课程介绍]]',
+        '~~~mermaid\nsequenceDiagram\nA->>B: Hello\n~~~',
+        '<Quiz question="手动复习">\n\n独立答案\n\n</Quiz>'
+      ].join('\n\n'))
+      add('group',id,'--title','临时项目','--order','9999999')
+      add('group',id+'/m1','--title','临时模块')
+      add('group',id+'/m1/l1','--title','临时课程')
+      add('add',root+'/sample','--md',path.join(input,'temp.md'))
+      await p.waitForTimeout(2000)
+      await p.reload();await loaded()
+      await search('ValidateSearchXYZ')
+      await el('.neighbors .next').click()
+      await p.waitForURL('**/sample.html')
+      await el('.article img').waitFor()
+      await el('.article .diagram svg').waitFor()
+      await el('.article .katex').waitFor()
+      assert.match(await el('.article a:not(.header-anchor)').innerText(),/课程介绍/)
+      await el('.quiz summary').click()
+      assert.match(await el('.quiz').innerText(),/独立答案/)
+      assert.equal(await p.locator('.tree .ancestor').count(),4)
+      assert.equal(await p.locator('.article img').count(),2)
+      await p.waitForFunction(()=>[...document.querySelectorAll('.article img')].every(i=>i.naturalWidth>0))
+      await el('.article img').click()
+      await el('.zoom[open]').waitFor()
+      await p.keyboard.press('Escape')
+      fs.appendFileSync(path.join(temp,'m1/l1/deep/sample.md'),'\n\n热更新校验XYZ\n')
+      await p.locator('.article').getByText('热更新校验XYZ').waitFor()
+      await search('热更新校验XYZ')
+      await el('.neighbors a').click()
+      await p.waitForURL('**/run-tests.html')
+      console.log('PASS 增量导入、五级目录、前后章、PNG、SVG、放大、Markdown 热更新和索引')
+    }finally{fs.rmSync(input,{recursive:true,force:true})}
+  }
+  await p.setViewportSize({width:390,height:844})
+  await p.waitForTimeout(400)
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await button('本章目录').click()
+  await el('.outline').waitFor()
+  assert.deepEqual(external,[])
+  assert.deepEqual(errors,[])
+  console.log('PASS 手机布局，无站外请求、无脚本异常',origin)
+}catch(e){
+  console.error('URL',p.url(),'Errors',errors,'External',external)
+  await p.screenshot({path:'test-results/failure.png'})
+  throw e
+}finally{
+  await browser.close()
+  if(temp)fs.rmSync(temp,{recursive:true,force:true})
+}

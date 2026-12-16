@@ -1,0 +1,4 @@
+{
+ "compilerOptions":{"strict":true,"moduleResolution":"Bundler","target":"ES2022","module":"ESNext","skipLibCheck":true,"types":["node","vitepress/client"],"allowJs":true,"resolveJsonModule":true},
+ "include":["docs/.vitepress/**/*.ts","docs/.vitepress/**/*.mts","docs/.vitepress/**/*.vue"]
+}

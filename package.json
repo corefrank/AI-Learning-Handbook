@@ -1,0 +1,17 @@
+{
+  "name":"ai-learning-handbook","version":"1.0.0","private":true,"type":"module",
+  "scripts":{
+    "dev":"vitepress dev docs --host 127.0.0.1",
+    "build":"vitepress build docs",
+    "preview":"vite preview --host 127.0.0.1 --port 4173 --strictPort --outDir docs/.vitepress/dist",
+    "course":"node scripts/course.mjs",
+    "test":"node --test tests/course.test.mjs",
+    "test:dev":"node tests/browser.mjs --dev",
+    "test:preview":"node tests/browser.mjs",
+    "check":"vue-tsc --noEmit"
+  },
+  "dependencies":{
+    "vitepress":"1.6.4","vue":"^3.5.13","lucide-vue-next":"^0.468.0","mermaid":"^11.6.0","@vscode/markdown-it-katex":"^1.1.1","katex":"^0.16.22","yaml":"^2.7.0","markdown-it":"^14.1.0"
+  },
+  "devDependencies":{"vite":"5.4.21","playwright-core":"^1.51.0","typescript":"~5.8.3","vue-tsc":"^2.2.10","@types/node":"^22.0.0","@types/markdown-it":"^14.1.2"}
+}
