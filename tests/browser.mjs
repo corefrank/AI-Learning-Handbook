@@ -90,6 +90,9 @@ try{
   await el('html.dark').waitFor()
   await p.keyboard.press('Control+k')
   await el('.library input').fill('load_config')
+  const resultIndex=await p.locator('.results a').evaluateAll((links,target)=>links.findIndex(a=>a.pathname===target),chapter)
+  assert.ok(resultIndex>=0)
+  for(let i=0;i<resultIndex;i++)await p.keyboard.press('ArrowDown')
   await p.keyboard.press('Enter')
   await p.waitForFunction(()=>document.querySelector('.outline .active')?.innerText.startsWith('3.'))
   for(const name of ['我的收藏','最近阅读']){
@@ -100,6 +103,31 @@ try{
   console.log('PASS 复制、三种宽度、主题、双侧栏、归档、目录定位、模拟器、答案、进度和收藏')
   await button('标宽').click()
   await button('切换主题').click();await button('浅色').click()
+  for(const [file,images,graphs,answers,formulae] of [
+    ['lesson-01/overview',2,3,4,0],
+    ['lesson-02/eon-data',8,2,6,12],
+    ['lesson-03/autoencoder',13,2,10,24]
+  ]){
+    await p.goto(origin+'/projects/testbench/module-01/'+file+'.html')
+    await p.locator('.diagram svg').nth(graphs-1).waitFor()
+    assert.equal(await p.locator('.article img').count(),images)
+    await p.locator('.article img').evaluateAll(list=>Promise.all(list.map(img=>{
+      img.loading='eager'
+      return img.decode()
+    })))
+    assert.equal(await p.locator('.article .quiz').count(),answers)
+    assert.equal(await p.locator('.article .katex').count(),formulae)
+    assert.equal(await p.locator('.article .katex-error').count(),0)
+    assert.equal(await p.locator('article h1').count(),1)
+    await el('.quiz summary').click()
+    await el('.quiz[open]').waitFor()
+    await p.setViewportSize({width:390,height:844})
+    await p.waitForTimeout(250)
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await p.setViewportSize({width:1440,height:900})
+    console.log('PASS',file,images,'SVG',graphs,'Mermaid',answers,'问答',formulae,'公式')
+  }
+  await search('滑动窗口')
   if(dev){
     temp=fs.mkdtempSync(path.resolve('docs/projects/zz-check-'))
     const id='projects/'+path.basename(temp)
@@ -124,8 +152,12 @@ try{
       add('group',id+'/m1/l1','--title','临时课程')
       add('add',root+'/sample','--md',path.join(input,'temp.md'))
       await p.waitForTimeout(2000)
-      await p.reload();await loaded()
+      await p.goto(origin+'/?home')
+      const sampleLink=el('.home a[href="/'+root+'/sample.html"]')
+      await sampleLink.waitFor()
+      const previous=await sampleLink.evaluate(a=>a.previousElementSibling.href)
       await search('ValidateSearchXYZ')
+      await p.goto(previous)
       await el('.neighbors .next').click()
       await p.waitForURL('**/sample.html')
       await el('.article img').waitFor()
@@ -144,7 +176,7 @@ try{
       await p.locator('.article').getByText('热更新校验XYZ').waitFor()
       await search('热更新校验XYZ')
       await el('.neighbors a').click()
-      await p.waitForURL('**/run-tests.html')
+      await p.waitForURL(previous)
       console.log('PASS 增量导入、五级目录、前后章、PNG、SVG、放大、Markdown 热更新和索引')
     }finally{fs.rmSync(input,{recursive:true,force:true})}
   }

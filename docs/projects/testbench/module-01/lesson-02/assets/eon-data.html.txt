@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模块一 · 第2课：EON 数据处理与数据质量测试</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#192639;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{max-width:980px;margin:0 auto;padding:40px 42px 80px;background:white;min-height:100vh}h1,h2,h3,h4{line-height:1.35;scroll-margin-top:20px}h1{font-size:2rem;letter-spacing:-.03em}h2{margin-top:2.5rem;border-bottom:1px solid #dce2e9;padding-bottom:.45em}h3{margin-top:1.65rem}h4{margin-top:1.4rem}p{margin:.75em 0}a{color:#1b57a5}table{width:100%;border-collapse:collapse;font-size:.94rem;margin:1rem 0;display:block;overflow-x:auto}th,td{padding:.5rem .75rem;border:1px solid #dce2e9;text-align:left}th{background:#edf2f8}pre{padding:1rem;background:#f2f5f9;border-radius:8px;overflow:auto;line-height:1.6;font-size:.88rem}code{font-family:Consolas,monospace;background:#f0f3f7;padding:.12em .25em;border-radius:3px}pre code{background:transparent;padding:0}img,svg{max-width:100%;height:auto}img{display:block;margin:1em auto;max-height:450px}blockquote{margin:1rem 0;padding:.45rem 1rem;border-left:3px solid #839bb8;background:#f6f8fb}details{border:1px solid #d4dce7;border-radius:7px;padding:.7rem 1rem;margin:.7rem 0}summary{cursor:pointer;font-weight:600;color:#244c80}hr{border:0;border-top:1px solid #ddd;margin:2rem 0}.math-block{display:block;overflow-x:auto;text-align:center;margin:1em 0}.math-inline svg{display:inline-block;vertical-align:middle}mjx-container{display:inline-block;max-width:100%}.note{background:#eaf1fb;padding:12px 16px;border-radius:8px;font-size:14px}.widget{border:1px solid #d2dce8;border-radius:12px;padding:18px;margin:1.1rem 0;background:#f9fbfe}.widget h4{margin:0 0 12px;font-size:1.1rem}.widget label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0}.widget input[type=range]{width:min(320px,100%);accent-color:#2563eb}.widget button,.widget select{font:inherit;background:white;border:1px solid #bcc9d9;border-radius:6px;padding:5px 12px;cursor:pointer;color:inherit}.widget button:disabled{opacity:.4;cursor:default}.widget input[type=checkbox]{accent-color:#2563eb}.widget .result{margin:12px 0;font-weight:600;font-variant-numeric:tabular-nums}.widget .cells{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.cell{flex:1 0 45px;min-width:45px;padding:8px 4px;text-align:center;background:#e5eaf2;border-radius:5px;font-size:13px}.cell.active{background:#2563eb;color:white}.cell.masked{background:#d6dce7;color:#64748b}.cell.end{background:#dc2626;color:white}.small{font-size:.85rem;color:#536378}.meter{height:10px;background:#dce5f0;border-radius:6px;overflow:hidden;margin:.6rem 0}.meter span{display:block;background:#2563eb;height:100%}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metrics div{padding:10px;background:white;border:1px solid #dce2e9;border-radius:6px}.metrics strong{display:block;font-size:1.25rem}.good{color:#08744e}.bad{color:#b42318}.diagram{margin:1rem auto;text-align:center;overflow:auto}.diagram svg{max-height:650px;max-width:100%;width:auto}.diagram details{text-align:left}.toc{columns:2;column-gap:20px;padding-left:20px}.toc li{break-inside:avoid}footer{border-top:1px solid #dce2e9;margin-top:40px;color:#64748b;font-size:.85rem}@media(max-width:650px){main{padding:20px 16px 50px}h1{font-size:1.5rem}.toc{columns:1}.widget{padding:12px}}@media print{body,main{background:white}main{padding:0;max-width:none}.widget button{display:none}details{break-inside:avoid}}</style></head><body><main><h1>模块一 · 第2课：EON 数据处理与数据质量测试</h1><div class="note">离线完整课程 · 图示与交互已重建 · 无网络或第三方脚本依赖。交互仅模拟原理，不运行真实 AI 模型。</div><details open=""><summary>本课目录</summary><ul class="toc"><li><a href="#section-1">一、首先认识 EON 数据集</a></li><li><a href="#section-2">二、本节课的完整数据 Pipeline</a></li><li><a href="#section-3">三、数据加载：load()</a></li><li><a href="#section-4">四、数据质量检查：validate()</a></li><li><a href="#section-5">五、数据集划分与数据泄漏</a></li><li><a href="#section-6">六、标准化 Standardization</a></li><li><a href="#section-7">七、滑动窗口 Sliding Window</a></li><li><a href="#section-8">八、标签对齐：为什么2880个标签最后只剩2785个？</a></li><li><a href="#section-9">九、这些数据如何交给模型？</a></li><li><a href="#section-10">十、这些知识如何服务于爱立信测试岗位？</a></li><li><a href="#section-11">十一、动手实践</a></li><li><a href="#section-12">十二、面试题与主动回忆</a></li><li><a href="#section-13">十三、本节课速记</a></li></ul></details>
+<blockquote><strong>课程衔接：基础概念将在后续课程详细讲解</strong>
+<p>
+会的。第一节课主要是为了让你建立项目的全局认识，其中出现的很多技术概念，并不要求你现在就理解。</p>
+<p>你提到的这些知识，后续都有专门课程，而且会从基础原理开始，结合你的实际源码讲解。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>第一节课不理解的知识</th>
+<th>后续讲解课程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task、Backend、Test Engine 解耦</td>
+<td>第5、6、8课</td>
+</tr>
+<tr>
+<td>Registry、模型制品</td>
+<td>第4课</td>
+</tr>
+<tr>
+<td>ONNX、ONNX Runtime</td>
+<td>第4、5课</td>
+</tr>
+<tr>
+<td>YAML 配置驱动</td>
+<td>第8课</td>
+</tr>
+<tr>
+<td>Pytest、Hooks、自动化测试</td>
+<td>第7、8课</td>
+</tr>
+<tr>
+<td>Fixture、Pool、Cache</td>
+<td>第9课</td>
+</tr>
+<tr>
+<td>跨后端一致性测试</td>
+<td>第10课</td>
+</tr>
+<tr>
+<td>鲁棒性测试</td>
+<td>第10课</td>
+</tr>
+<tr>
+<td>Benchmark、P95、Warmup</td>
+<td>第11课</td>
+</tr>
+<tr>
+<td>Baseline、Quality Gate</td>
+<td>第12课</td>
+</tr>
+<tr>
+<td>Fault Injection、故障复现</td>
+<td>第13课</td>
+</tr>
+<tr>
+<td>CI/CD、代码覆盖率</td>
+<td>第14课</td>
+</tr>
+</tbody>
+</table>
+<p>举个最简单的例子，所谓<strong>解耦</strong>，就是让不同模块各司其职，避免修改一个功能时不得不修改其他大量代码。至于你的项目如何通过 Python 的类、继承、接口等机制实现解耦，我们会在后面详细学习。</p>
+<p>从本节开始，我会更加重视基础知识，不默认你已经理解某个技术术语。涉及第三方库的 API 时，也会解释它的来源、输入、输出及实际作用。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优先级</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>建议时间</td>
+<td>60分钟</td>
+</tr>
+<tr>
+<td>核心源码</td>
+<td><code>eon.py</code>、<code>tasks.py</code></td>
+</tr>
+<tr>
+<td>前置知识</td>
+<td>Python、NumPy、Pandas 基础</td>
+</tr>
+<tr>
+<td>服务于后续课程</td>
+<td>模型训练、准确性测试、鲁棒性测试、缺陷注入</td>
+</tr>
+</tbody>
+</table>
+<p>本节课的核心问题只有一个：</p>
+<p><strong>原始通信网络数据，如何经过检查、处理，最终变成能够输入神经网络的张量？</strong></p>
+<h2 id="section-1">一、首先认识 EON 数据集</h2>
+<p>你的项目使用的是 <a href="https://github.com/EricssonResearch/eon">Ericsson Research EON</a> 中的 <code>EON1-Cell-U.csv</code>。</p>
+<p>它包含：</p>
+<ul>
+<li>8544 行数据，每隔15分钟记录一次。</li>
+<li>10种 KPI，分别用 A、B、C……J 表示。</li>
+<li>每种 KPI 对应一列异常标签。</li>
+<li>1列时间戳，总计21列。</li>
+</ul>
+<p>下面是简化的数据结构示意，数值仅用于教学，不是原始 CSV 的实际记录。</p>
+<table>
+<thead>
+<tr>
+<th>Timestamp</th>
+<th style="text-align:right">A</th>
+<th style="text-align:right">Anomaly_A</th>
+<th style="text-align:right">B</th>
+<th style="text-align:right">Anomaly_B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>02-01 00:00</td>
+<td style="text-align:right">3200</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>02-01 00:15</td>
+<td style="text-align:right">3300</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>02-01 00:30</td>
+<td style="text-align:right">3100</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">130</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>…</td>
+<td style="text-align:right">…</td>
+<td style="text-align:right">…</td>
+<td style="text-align:right">…</td>
+<td style="text-align:right">…</td>
+</tr>
+<tr>
+<td>04-01 00:00</td>
+<td style="text-align:right">8500</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>04-01 00:15</td>
+<td style="text-align:right">500</td>
+<td style="text-align:right">-1</td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>其中 <code>Anomaly_A</code> 就是 KPI A 对应的真实异常标签。</p>
+<p><img alt="异常标签含义示意图" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMjQwIiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PGxpbmUgeDE9IjYyIiB5MT0iMjAiIHgyPSI2MiIgeTI9IjE5NSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI2MiIgeTE9IjE5NSIgeDI9IjczMCIgeTI9IjE5NSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI2MiIgeTE9IjQ1IiB4Mj0iNzMwIiB5Mj0iNDUiIHN0cm9rZT0iI2RjZTNlYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI1IDQiLz48bGluZSB4MT0iNjIiIHkxPSI4NSIgeDI9IjczMCIgeTI9Ijg1IiBzdHJva2U9IiNkY2UzZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0Ii8+PGxpbmUgeDE9IjYyIiB5MT0iMTI1IiB4Mj0iNzMwIiB5Mj0iMTI1IiBzdHJva2U9IiNkY2UzZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0Ii8+PGxpbmUgeDE9IjYyIiB5MT0iMTY1IiB4Mj0iNzMwIiB5Mj0iMTY1IiBzdHJva2U9IiNkY2UzZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0Ii8+PHRleHQgeD0iMjgiIHk9IjIzIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj5LUEk8L3RleHQ+PHRleHQgeD0iMzk1IiB5PSIyMjYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPuaXtumXtDwvdGV4dD48cGF0aCBkPSJNNjIuMDAgMTE3LjAwIEw5My44MSAxMTEuMDAgTDEyNS42MiAxMDMuMDAgTDE1Ny40MyAxMjAuMDAgTDE4OS4yNCAxMTUuMDAgTDIyMS4wNSAxMTcuMDAgTDI1Mi44NiAxMDQuMDAgTDI4NC42NyAxMTUuMDAgTDMxNi40OCA0NS4wMCBMMzQ4LjI5IDIxLjAwIEwzODAuMTAgMzYuMDAgTDQxMS45MCAxMTAuMDAgTDQ0My43MSAxMTcuMDAgTDQ3NS41MiAxMDQuMDAgTDUwNy4zMyAxMTUuMDAgTDUzOS4xNCAxNjguMDAgTDU3MC45NSAxODMuMDAgTDYwMi43NiAxNjIuMDAgTDYzNC41NyAxMTYuMDAgTDY2Ni4zOCAxMDkuMDAgTDY5OC4xOSAxMTguMDAgTDczMC4wMCAxMDYuMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dGV4dCB4PSIzNjAiIHk9IjIwIiBmb250LXNpemU9IjE2IiBmaWxsPSIjZGMyNjI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNjAwIj4rMe+8muWBj+mrmOW8guW4uDwvdGV4dD48dGV4dCB4PSI1NjgiIHk9IjE1NiIgZm9udC1zaXplPSIxNiIgZmlsbD0iI2RjMjYyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+4oiSMe+8muWBj+S9juW8guW4uDwvdGV4dD48dGV4dCB4PSIxNjUiIHk9IjEwMCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzBkOTQ4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+MO+8muato+W4uDwvdGV4dD48L2c+PC9zdmc+"/></p>
+<p>异常标签含义示意图，并非实际 EON 曲线。</p>
+<p>你的项目不区分异常是偏高还是偏低，只判断是否异常。因此会将原始标签转换为二分类标签：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">原始标签</th>
+<th style="text-align:right">转换后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">-1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">+1</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table>
+<p>目前只使用 KPI A 作为被测模型的数据。</p>
+<h2 id="section-2">二、本节课的完整数据 Pipeline</h2>
+<div class="diagram"><svg height="431pt" viewbox="0.00 0.00 365.80 430.80" width="366pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="graph0" transform="scale(1 1) rotate(0) translate(14.4 416.4)">
+<title>G</title>
+<!-- A -->
+<g class="node" id="node1">
+<title>A</title>
+<path d="M257,-402C257,-402 80,-402 80,-402 74,-402 68,-396 68,-390 68,-390 68,-378 68,-378 68,-372 74,-366 80,-366 80,-366 257,-366 257,-366 263,-366 269,-372 269,-378 269,-378 269,-390 269,-390 269,-396 263,-402 257,-402" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-380.9">原始 CSV 文件：8544 行 × 21 列</text>
+</g>
+<!-- B -->
+<g class="node" id="node2">
+<title>B</title>
+<path d="M272.5,-341C272.5,-341 64.5,-341 64.5,-341 58.5,-341 52.5,-335 52.5,-329 52.5,-329 52.5,-317 52.5,-317 52.5,-311 58.5,-305 64.5,-305 64.5,-305 272.5,-305 272.5,-305 278.5,-305 284.5,-311 284.5,-317 284.5,-317 284.5,-329 284.5,-329 284.5,-335 278.5,-341 272.5,-341" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-319.9">load 和 validate：读取、校验数据质量</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g class="edge" id="edge1">
+<title>A-&gt;B</title>
+<path d="M168.5,-365.93C168.5,-360.48 168.5,-354.33 168.5,-348.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-348.23 168.5,-341.23 166.05,-348.23 170.95,-348.23" stroke="#64748b"></polygon>
+</g>
+<!-- C -->
+<g class="node" id="node3">
+<title>C</title>
+<path d="M265,-280C265,-280 72,-280 72,-280 66,-280 60,-274 60,-268 60,-268 60,-256 60,-256 60,-250 66,-244 72,-244 72,-244 265,-244 265,-244 271,-244 277,-250 277,-256 277,-256 277,-268 277,-268 277,-274 271,-280 265,-280" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-258.9">split：划分训练集、校准集、测试集</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g class="edge" id="edge2">
+<title>B-&gt;C</title>
+<path d="M168.5,-304.93C168.5,-299.48 168.5,-293.33 168.5,-287.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-287.23 168.5,-280.23 166.05,-287.23 170.95,-287.23" stroke="#64748b"></polygon>
+</g>
+<!-- D -->
+<g class="node" id="node4">
+<title>D</title>
+<path d="M257.5,-219C257.5,-219 79.5,-219 79.5,-219 73.5,-219 67.5,-213 67.5,-207 67.5,-207 67.5,-195 67.5,-195 67.5,-189 73.5,-183 79.5,-183 79.5,-183 257.5,-183 257.5,-183 263.5,-183 269.5,-189 269.5,-195 269.5,-195 269.5,-207 269.5,-207 269.5,-213 263.5,-219 257.5,-219" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-197.9">scaler：计算训练集均值与标准差</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g class="edge" id="edge3">
+<title>C-&gt;D</title>
+<path d="M168.5,-243.93C168.5,-238.48 168.5,-232.33 168.5,-226.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-226.23 168.5,-219.23 166.05,-226.23 170.95,-226.23" stroke="#64748b"></polygon>
+</g>
+<!-- E -->
+<g class="node" id="node5">
+<title>E</title>
+<path d="M260,-158C260,-158 77,-158 77,-158 71,-158 65,-152 65,-146 65,-146 65,-134 65,-134 65,-128 71,-122 77,-122 77,-122 260,-122 260,-122 266,-122 272,-128 272,-134 272,-134 272,-146 272,-146 272,-152 266,-158 260,-158" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-136.9">windows：标准化、构建滑动窗口</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g class="edge" id="edge4">
+<title>D-&gt;E</title>
+<path d="M168.5,-182.93C168.5,-177.48 168.5,-171.33 168.5,-165.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-165.23 168.5,-158.23 166.05,-165.23 170.95,-165.23" stroke="#64748b"></polygon>
+</g>
+<!-- F -->
+<g class="node" id="node6">
+<title>F</title>
+<path d="M325,-97C325,-97 12,-97 12,-97 6,-97 0,-91 0,-85 0,-85 0,-73 0,-73 0,-67 6,-61 12,-61 12,-61 325,-61 325,-61 331,-61 337,-67 337,-73 337,-73 337,-85 337,-85 337,-91 331,-97 325,-97" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-75.9">generate_test_inputs：准备原始序列、异常标签和时间戳</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g class="edge" id="edge5">
+<title>E-&gt;F</title>
+<path d="M168.5,-121.93C168.5,-116.48 168.5,-110.33 168.5,-104.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-104.23 168.5,-97.23 166.05,-104.23 170.95,-104.23" stroke="#64748b"></polygon>
+</g>
+<!-- G -->
+<g class="node" id="node7">
+<title>G</title>
+<path d="M278,-36C278,-36 59,-36 59,-36 53,-36 47,-30 47,-24 47,-24 47,-12 47,-12 47,-6 53,0 59,0 59,0 278,0 278,0 284,0 290,-6 290,-12 290,-12 290,-24 290,-24 290,-30 284,-36 278,-36" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="168.5" y="-14.9">模型输入：预处理后得到 2785 × 1 × 96</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g class="edge" id="edge6">
+<title>F-&gt;G</title>
+<path d="M168.5,-60.93C168.5,-55.48 168.5,-49.33 168.5,-43.45" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="170.95,-43.23 168.5,-36.23 166.05,-43.23 170.95,-43.23" stroke="#64748b"></polygon>
+</g>
+</g>
+</svg>
+<details><summary>Mermaid 源码</summary><pre><code class="language-mermaid">flowchart TD
+ A[原始 CSV 文件：8544 行 × 21 列] --&gt; B[load 和 validate：读取、校验数据质量]
+ B --&gt; C[split：划分训练集、校准集、测试集]
+ C --&gt; D[scaler：计算训练集均值与标准差]
+ D --&gt; E[windows：标准化、构建滑动窗口]
+ E --&gt; F[generate_test_inputs：准备原始序列、异常标签和时间戳]
+ F --&gt; G["模型输入：预处理后得到 2785 × 1 × 96"]
+</code></pre></details></div>
+<p>上图是学习关系示意。实际代码中 <code>generate_test_inputs()</code> 先生成原始序列与对齐标签，再由 <code>preprocess()</code> 调用 <code>windows()</code> 创建模型输入。</p>
+<p>现在打开实际源码：<a href="https://github.com/corefrank/AI-Model-TestBench/blob/main/src/ai_model_testbench/eon.py">src/ai_model_testbench/eon.py</a>。</p>
+<h2 id="section-3">三、数据加载：load()</h2>
+<p>真实源码：</p>
+<pre><code class="language-python">def load() -&gt; pd.DataFrame:
+    verify(DATA, SHA)
+    frame = pd.read_csv(DATA, parse_dates=["Timestamp"])
+    validate(frame)
+    return frame
+</code></pre>
+<p>这段代码只有四行，但实际上完成了三项工作。</p>
+<h3>3.1 SHA256 文件完整性校验</h3>
+<pre><code class="language-python">verify(DATA, SHA)
+</code></pre>
+<ul>
+<li><code>DATA</code>：项目中定义的 EON 数据文件路径。</li>
+<li><code>SHA</code>：项目预先记录的官方数据文件 SHA256 值。</li>
+<li><code>verify()</code>：项目自定义的文件校验函数，来自 <code>io_utils.py</code>。</li>
+</ul>
+<p><strong>什么是 SHA256？</strong></p>
+<p>你可以把 SHA256 理解为一个文件的数字指纹。它将任意大小的数据转换成一个固定长度的哈希值，通常使用64个十六进制字符表示。</p>
+<h4>理解文件哈希校验</h4><section class="widget" id="hash"><h4>理解文件哈希校验</h4><p>原始文件内容</p><pre>Timestamp,A,Anomaly_A
+2023-02-01,3200,0</pre><p>原始哈希（示意）：a81f3c...7d92</p><p>当前文件内容</p><pre id="hash-content"></pre><p>当前哈希（示意）：<span id="hash-value"></span></p><button id="hash-toggle">模拟修改文件</button><p aria-live="polite" class="result" id="hash-result"></p><p class="small">此处仅模拟哈希变化。实际 SHA256 由程序计算。</p></section>
+<p>原始文件内容：</p>
+<pre><code class="language-csv">Timestamp,A,Anomaly_A
+2023-02-01,3200,0
+</code></pre>
+<p>原始哈希（示意）：<code>a81f3c...7d92</code>。</p>
+<p>当前文件内容（修改后）：</p>
+<pre><code class="language-csv">Timestamp,A,Anomaly_A
+2023-02-01,9000,0
+</code></pre>
+<p>当前哈希（示意）：<code>b62e8a...1f35</code>。校验失败；恢复原始文件后校验通过。</p>
+<p>此处仅模拟哈希变化。实际 SHA256 由程序计算。可在本课独立 HTML 中点击「模拟修改文件」或「恢复原始文件」。</p>
+<p>哪怕有人只修改了一个数值，文件哈希通常也会发生巨大变化。</p>
+<p>为什么 AI 测试平台需要这个功能？</p>
+<p>因为如果今天使用的数据和昨天使用的数据不同，那么模型准确性发生变化时，你就无法确定是模型出了问题，还是测试数据发生了变化。</p>
+<p>所以 SHA256 服务于两个工程目标：<strong>数据完整性和实验可复现性。</strong></p>
+<p>需要注意，哈希只能验证文件是否与可信的参考哈希一致，不能单独证明文件来源可信。</p>
+<h3>3.2 Pandas 读取数据</h3>
+<pre><code class="language-python">frame = pd.read_csv(DATA, parse_dates=["Timestamp"])
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pd</code></td>
+<td>Pandas 库的别名</td>
+</tr>
+<tr>
+<td><code>read_csv()</code></td>
+<td>读取 CSV 文件</td>
+</tr>
+<tr>
+<td><code>DATA</code></td>
+<td>文件路径</td>
+</tr>
+<tr>
+<td><code>parse_dates</code></td>
+<td>将指定列解析为日期时间类型</td>
+</tr>
+<tr>
+<td>返回值</td>
+<td>Pandas DataFrame 对象</td>
+</tr>
+</tbody>
+</table>
+<p>DataFrame 可以理解为 Python 中的一张带有行索引和列名称的 Excel 表格。</p>
+<p>项目读取后：</p>
+<pre><code class="language-python">frame.shape         # (8544, 21)
+frame["A"]          # KPI A，Series 对象
+frame["Anomaly_A"]  # KPI A 的异常标签
+frame.Timestamp     # 时间戳列
+</code></pre>
+<p>为什么使用 <code>parse_dates</code>？</p>
+<p>因为时间戳不仅需要展示，还需要进行排序、比较、重复检查以及按照时间范围划分数据。</p>
+<h2 id="section-4">四、数据质量检查：validate()</h2>
+<p><strong>这部分直接对应爱立信岗位的测试能力要求。</strong></p>
+<p>假设 CSV 文件读取成功了，是否意味着数据就一定可以用于模型测试？</p>
+<p>不是。</p>
+<p>文件能够被读取，只能说明其基本格式可以被解析，并不代表其中的数据内容满足业务要求。</p>
+<h3>4.1 Schema 校验</h3>
+<p>真实源码：</p>
+<pre><code class="language-python">expected = ["Timestamp", *[s for k in "ABCDEFGHIJ"
+                         for s in (k, f"Anomaly_{k}")]]
+
+if list(df) != expected:
+    raise ValueError("schema mismatch")
+</code></pre>
+<p><strong>Schema（数据模式）</strong>，就是对数据应该具有哪些字段、怎样的结构以及类型等规则的描述。</p>
+<p>这里的列表推导式最终生成：</p>
+<pre><code class="language-python">["Timestamp", "A", "Anomaly_A",
+ "B", "Anomaly_B", ..., "J", "Anomaly_J"]
+</code></pre>
+<p><code>list(df)</code> 返回 DataFrame 的列名列表。</p>
+<p>如果实际 CSV 文件缺少 <code>A</code> 列，或者列顺序不符合要求，就会抛出：</p>
+<pre><code class="language-python">ValueError("schema mismatch")
+</code></pre>
+<p>这就是你的项目中的 <strong>F01 缺陷注入场景</strong>。</p>
+<h3>4.2 时间戳校验</h3>
+<p>真实源码：</p>
+<pre><code class="language-python">t = df.Timestamp
+
+if not pd.api.types.is_datetime64_any_dtype(t) or t.isna().any():
+    raise ValueError("timestamp type")
+
+if t.duplicated().any():
+    raise ValueError("duplicate timestamp")
+
+if not t.equals(pd.Series(pd.date_range(
+        "2023-02-01", periods=8544, freq="15min"))):
+    raise ValueError("timestamp grid or order")
+</code></pre>
+<p>分别检查：</p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>作用</th>
+<th>返回值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>is_datetime64_any_dtype(t)</code></td>
+<td>是否为日期时间类型</td>
+<td>bool</td>
+</tr>
+<tr>
+<td><code>t.isna()</code></td>
+<td>每个时间戳是否缺失</td>
+<td>布尔 Series</td>
+</tr>
+<tr>
+<td><code>.any()</code></td>
+<td>是否至少有一个 True</td>
+<td>bool</td>
+</tr>
+<tr>
+<td><code>t.duplicated()</code></td>
+<td>哪些时间戳重复出现</td>
+<td>布尔 Series</td>
+</tr>
+<tr>
+<td><code>pd.date_range()</code></td>
+<td>生成标准时间序列</td>
+<td>DatetimeIndex</td>
+</tr>
+<tr>
+<td><code>t.equals()</code></td>
+<td>两个序列是否相等</td>
+<td>bool</td>
+</tr>
+</tbody>
+</table>
+<p>其中最值得理解的是时间戳网格检查。</p>
+<table>
+<thead>
+<tr>
+<th>正常数据</th>
+<th>乱序数据</th>
+<th>重复数据</th>
+<th>缺失数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00:00</td>
+<td>00:00</td>
+<td>00:00</td>
+<td>00:00</td>
+</tr>
+<tr>
+<td>00:15</td>
+<td>00:30</td>
+<td>00:15</td>
+<td>00:15</td>
+</tr>
+<tr>
+<td>00:30</td>
+<td>00:15</td>
+<td>00:15</td>
+<td>00:45</td>
+</tr>
+<tr>
+<td>00:45</td>
+<td>00:45</td>
+<td>00:45</td>
+<td>—</td>
+</tr>
+<tr>
+<td>符合15分钟间隔</td>
+<td>时间先后关系错误</td>
+<td>同一时间重复记录</td>
+<td>缺少00:30的记录</td>
+</tr>
+</tbody>
+</table>
+<p>为什么时间戳乱序特别危险？</p>
+<p>因为你的模型将连续96个时间点视为一个连续的时间序列。如果顺序错了，模型仍然可能正常运行，但是输入数据的时间含义已经发生变化。</p>
+<p>这是一种<strong>不会必然导致程序崩溃，却可能导致业务结果错误的缺陷</strong>。</p>
+<p>你的 F03、F04 故障测试正是针对这一问题设计的。</p>
+<h3>4.3 数值与标签校验</h3>
+<p>真实源码：</p>
+<pre><code class="language-python">if not all(pd.api.types.is_numeric_dtype(d) for d in df.dtypes.iloc[1:]):
+    raise ValueError("non-numeric column")
+
+if not np.isfinite(df.iloc[:, 1:].to_numpy()).all():
+    raise ValueError("nonfinite data")
+
+if (df.A &lt; 0).any():
+    raise ValueError("KPI A outside nonnegative policy")
+
+labels = df.iloc[:, 2::2]
+if not labels.isin([-1, 0, 1]).all().all() or labels.iloc[:2688].any().any():
+    raise ValueError("label range or training contamination")
+</code></pre>
+<p>几个需要掌握的基础知识：</p>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df.dtypes</code></td>
+<td>获取每列的数据类型</td>
+</tr>
+<tr>
+<td><code>df.iloc[:, 1:]</code></td>
+<td>所有行，从第2列开始的全部列</td>
+</tr>
+<tr>
+<td><code>df.iloc[:, 2::2]</code></td>
+<td>从索引2开始，每隔一列选取一列</td>
+</tr>
+<tr>
+<td><code>.to_numpy()</code></td>
+<td>将 DataFrame 转为 NumPy 数组</td>
+</tr>
+<tr>
+<td><code>np.isfinite()</code></td>
+<td>检查数值是否既不是 NaN 也不是正负无穷</td>
+</tr>
+<tr>
+<td><code>.all()</code></td>
+<td>是否全部满足条件</td>
+</tr>
+<tr>
+<td><code>.isin([-1,0,1])</code></td>
+<td>检查标签是否属于允许范围</td>
+</tr>
+</tbody>
+</table>
+<p>为什么 <code>df.iloc[:, 2::2]</code> 能取得所有异常标签？</p>
+<table>
+<thead>
+<tr>
+<th>索引</th>
+<th>0</th>
+<th>1</th>
+<th><strong>2</strong></th>
+<th>3</th>
+<th><strong>4</strong></th>
+<th>5</th>
+<th><strong>6</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字段</td>
+<td>Timestamp</td>
+<td>A</td>
+<td><strong>Anomaly_A</strong></td>
+<td>B</td>
+<td><strong>Anomaly_B</strong></td>
+<td>C</td>
+<td><strong>Anomaly_C</strong></td>
+</tr>
+</tbody>
+</table>
+<p>索引2、4、6……恰好对应所有异常标签列。</p>
+<p>最后一个条件还会检查二月份的2688条官方训练期数据是否全部为正常标签。</p>
+<p>到这里，原始数据质量检查就完成了。</p>
+<hr/>
+<h2 id="section-5">五、数据集划分与数据泄漏</h2>
+<h3>5.1 什么是训练集、校准集和测试集？</h3>
+<p>它们在你的项目中承担三个不同的职责。</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fit 训练集</td>
+<td>学习神经网络权重、计算标准化参数</td>
+</tr>
+<tr>
+<td>Calibration 校准集</td>
+<td>确定异常检测阈值</td>
+</tr>
+<tr>
+<td>Test 测试集</td>
+<td>评估最终模型的实际表现</td>
+</tr>
+</tbody>
+</table>
+<p>为什么不能全部使用同一份数据？</p>
+<p>因为如果模型已经学习过测试集中的数据，那么测试结果可能虚高，无法反映模型面对未知数据时的表现。</p>
+<p>这就是 Data Leakage（数据泄漏）的一种典型形式。</p>
+<h3>5.2 项目的实际数据划分</h3>
+<p>源码：</p>
+<pre><code class="language-python">def split(df: pd.DataFrame) -&gt; tuple:
+    parts = (df.iloc[:2016],
+             df.iloc[2016:2688],
+             df.iloc[5664:])
+    check_split(*parts)
+    return parts
+</code></pre>
+<p><img alt="8544条原始数据的划分方式" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTIwIiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHJlY3QgeD0iMjAiIHk9IjI1IiB3aWR0aD0iMTY5Ljg4NzY0MDQ0OTQzODIiIGhlaWdodD0iNDgiIHJ4PSIwIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjEiLz48dGV4dCB4PSIxMDQuOTQzODIwMjI0NzE5MSIgeT0iNTUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj7orq3nu4MgMjAxNjwvdGV4dD48cmVjdCB4PSIxODkuODg3NjQwNDQ5NDM4MiIgeT0iMjUiIHdpZHRoPSI1Ni42MjkyMTM0ODMxNDYwNyIgaGVpZ2h0PSI0OCIgcng9IjAiIGZpbGw9IiM2MGE1ZmEiIGZpbGwtb3BhY2l0eT0iMSIvPjx0ZXh0IHg9IjIxOC4yMDIyNDcxOTEwMTEyNSIgeT0iNTUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj7moKHlh4Y8L3RleHQ+PHJlY3QgeD0iMjQ2LjUxNjg1MzkzMjU4NDI3IiB5PSIyNSIgd2lkdGg9IjI1MC43ODY1MTY4NTM5MzI2IiBoZWlnaHQ9IjQ4IiByeD0iMCIgZmlsbD0iIzY0NzQ4YiIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMzcxLjkxMDExMjM1OTU1MDU3IiB5PSI1NSIgZm9udC1zaXplPSIxNSIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPuaOkumZpCAyOTc2PC90ZXh0PjxyZWN0IHg9IjQ5Ny4zMDMzNzA3ODY1MTY5IiB5PSIyNSIgd2lkdGg9IjI0Mi42OTY2MjkyMTM0ODMxMyIgaGVpZ2h0PSI0OCIgcng9IjAiIGZpbGw9IiMwZDk0ODgiIGZpbGwtb3BhY2l0eT0iMSIvPjx0ZXh0IHg9IjYxOC42NTE2ODUzOTMyNTg1IiB5PSI1NSIgZm9udC1zaXplPSIxNSIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPua1i+ivlSAyODgwPC90ZXh0Pjx0ZXh0IHg9IjM4MCIgeT0iMTA0IiBmb250LXNpemU9IjE2IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj44NTQ05p2h77yaMuaciOiuree7g+S4juagoeWHhiDihpIg5o6S6ZmkM+aciCDihpIgNOaciOa1i+ivlTwvdGV4dD48L2c+PC9zdmc+"/></p>
+<table>
+<thead>
+<tr>
+<th>数据范围</th>
+<th>时间</th>
+<th style="text-align:right">数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练集</td>
+<td>2月1–21日</td>
+<td style="text-align:right">2016</td>
+</tr>
+<tr>
+<td>校准集</td>
+<td>2月22–28日</td>
+<td style="text-align:right">672</td>
+</tr>
+<tr>
+<td>排除</td>
+<td>3月</td>
+<td style="text-align:right">2976</td>
+</tr>
+<tr>
+<td>测试集</td>
+<td>4月</td>
+<td style="text-align:right">2880</td>
+</tr>
+</tbody>
+</table>
+<p>为什么要排除三月份？</p>
+<p>根据仓库中的 EON 源码调研记录，官方三月份验证数据和四月份测试数据在生成时存在共享子序列的问题。因此项目直接排除三月份，避免利用与测试数据存在关联的信息进行校准。</p>
+<p>为什么不随机划分？</p>
+<p>因为这是时间序列任务。现实中的异常检测通常使用历史数据学习规律，再检测未来出现的异常。随机划分可能使时间相邻的甚至高度重叠的窗口同时出现在训练集和测试集中。</p>
+<h3>5.3 如何检查数据泄漏？</h3>
+<p>源码：</p>
+<pre><code class="language-python">def check_split(fit, cal, test) -&gt; None:
+    if not (
+        fit.Timestamp.max()
+        &lt; cal.Timestamp.min()
+        &lt;= cal.Timestamp.max()
+        &lt; pd.Timestamp("2023-03-01")
+        and test.Timestamp.min() &gt;= pd.Timestamp("2023-04-01")
+    ):
+        raise ValueError("split leakage")
+</code></pre>
+<p>这里省略了函数参数的类型注解，判断逻辑与真实源码一致。</p>
+<p>这段代码要求训练集、校准集和测试集符合指定的时间先后关系。</p>
+<p>你的 <strong>F06 缺陷注入</strong>故意让校准集从第1900条开始，而不是第2016条开始。</p>
+<p><img alt="正常划分与F06数据泄漏" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTgwIiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHRleHQgeD0iMjAiIHk9IjI1IiBmb250LXNpemU9IjE3IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSI2MDAiPuato+W4uOWIkuWIhjwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSI1MzUiIGhlaWdodD0iMzIiIHJ4PSI1IiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjEiLz48cmVjdCB4PSI1NTUiIHk9IjM4IiB3aWR0aD0iMTg1IiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iIzBkOTQ4OCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMjg1IiB5PSI2MCIgZm9udC1zaXplPSIxNyIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPkZpdDwvdGV4dD48dGV4dCB4PSI2NDUiIHk9IjYwIiBmb250LXNpemU9IjE1IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+Q2FsaWJyYXRpb248L3RleHQ+PHRleHQgeD0iNTU1IiB5PSI5MCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MjAxNjwvdGV4dD48dGV4dCB4PSIyMCIgeT0iMTEzIiBmb250LXNpemU9IjE3IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSI2MDAiPkYwNu+8muazqOWFpeaVsOaNruazhOa8jzwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMTI0IiB3aWR0aD0iNTM1IiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIxIi8+PHJlY3QgeD0iNTAwIiB5PSIxMjQiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIHJ4PSI1IiBmaWxsPSIjMGQ5NDg4IiBmaWxsLW9wYWNpdHk9IjEiLz48cmVjdCB4PSI1MDAiIHk9IjEyNCIgd2lkdGg9IjU1IiBoZWlnaHQ9IjMyIiByeD0iNSIgZmlsbD0iI2RjMjYyNiIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMjgwIiB5PSIxNDUiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj5GaXQ8L3RleHQ+PHRleHQgeD0iNjI1IiB5PSIxNDUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj5DYWxpYnJhdGlvbjwvdGV4dD48dGV4dCB4PSI1MjciIHk9IjE0NSIgZm9udC1zaXplPSIxMyIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPumHjeWPoDwvdGV4dD48dGV4dCB4PSI1MDAiIHk9IjE3NCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MTkwMDwvdGV4dD48L2c+PC9zdmc+"/></p>
+<p>这样，完整测试平台就能够通过时间关系检查发现数据泄漏。</p>
+<p>不过要明确：这个函数只能检测它所定义的时间划分规则，并不能发现所有形式的数据泄漏。</p>
+<hr/>
+<h2 id="section-6">六、标准化 Standardization</h2>
+<p>这是理解数据预处理的必要知识。</p>
+<p>假设 KPI A 的数值可能是几千，而另一个指标可能在0到1之间。即使只有一个 KPI，也可以通过标准化让输入数值处于更适合神经网络训练的尺度。</p>
+<p>标准化公式：</p>
+<span aria-label="z=\frac{x-\mu}{\sigma}" class="math-block" title="z=\frac{x-\mu}{\sigma}"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="4.425ex" role="img" style="vertical-align: -1.577ex;" viewbox="0 -1259 4636 1956" width="10.489ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z" data-c="1D467"></path></g><g data-mml-node="mo" transform="translate(742.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mfrac" transform="translate(1798.6,0)"><g data-mml-node="mrow" transform="translate(220,676)"><g data-mml-node="mi"><path d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" data-c="1D465"></path></g><g data-mml-node="mo" transform="translate(794.2,0)"><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z" data-c="2212"></path></g><g data-mml-node="mi" transform="translate(1794.4,0)"><path d="M58 -216Q44 -216 34 -208T23 -186Q23 -176 96 116T173 414Q186 442 219 442Q231 441 239 435T249 423T251 413Q251 401 220 279T187 142Q185 131 185 107V99Q185 26 252 26Q261 26 270 27T287 31T302 38T315 45T327 55T338 65T348 77T356 88T365 100L372 110L408 253Q444 395 448 404Q461 431 491 431Q504 431 512 424T523 412T525 402L449 84Q448 79 448 68Q448 43 455 35T476 26Q485 27 496 35Q517 55 537 131Q543 151 547 152Q549 153 557 153H561Q580 153 580 144Q580 138 575 117T555 63T523 13Q510 0 491 -8Q483 -10 467 -10Q446 -10 429 -4T402 11T385 29T376 44T374 51L368 45Q362 39 350 30T324 12T288 -4T246 -11Q199 -11 153 12L129 -85Q108 -167 104 -180T92 -202Q76 -216 58 -216Z" data-c="1D707"></path></g></g><g data-mml-node="mi" transform="translate(1133.2,-686)"><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z" data-c="1D70E"></path></g><rect height="60" width="2597.4" x="120" y="220"></rect></g></g></g></svg></mjx-container></span>
+<p>其中 <span aria-label="x" class="math-inline" title="x"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.025ex" role="img" style="vertical-align: -0.025ex;" viewbox="0 -442 572 453" width="1.294ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z" data-c="1D465"></path></g></g></g></svg></mjx-container></span> 是原始值，<span aria-label="\mu" class="math-inline" title="\mu"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.489ex" role="img" style="vertical-align: -0.489ex;" viewbox="0 -442 603 658" width="1.364ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M58 -216Q44 -216 34 -208T23 -186Q23 -176 96 116T173 414Q186 442 219 442Q231 441 239 435T249 423T251 413Q251 401 220 279T187 142Q185 131 185 107V99Q185 26 252 26Q261 26 270 27T287 31T302 38T315 45T327 55T338 65T348 77T356 88T365 100L372 110L408 253Q444 395 448 404Q461 431 491 431Q504 431 512 424T523 412T525 402L449 84Q448 79 448 68Q448 43 455 35T476 26Q485 27 496 35Q517 55 537 131Q543 151 547 152Q549 153 557 153H561Q580 153 580 144Q580 138 575 117T555 63T523 13Q510 0 491 -8Q483 -10 467 -10Q446 -10 429 -4T402 11T385 29T376 44T374 51L368 45Q362 39 350 30T324 12T288 -4T246 -11Q199 -11 153 12L129 -85Q108 -167 104 -180T92 -202Q76 -216 58 -216Z" data-c="1D707"></path></g></g></g></svg></mjx-container></span> 是训练集均值，<span aria-label="\sigma" class="math-inline" title="\sigma"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1ex" role="img" style="vertical-align: -0.025ex;" viewbox="0 -431 571 442" width="1.292ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M184 -11Q116 -11 74 34T31 147Q31 247 104 333T274 430Q275 431 414 431H552Q553 430 555 429T559 427T562 425T565 422T567 420T569 416T570 412T571 407T572 401Q572 357 507 357Q500 357 490 357T476 358H416L421 348Q439 310 439 263Q439 153 359 71T184 -11ZM361 278Q361 358 276 358Q152 358 115 184Q114 180 114 178Q106 141 106 117Q106 67 131 47T188 26Q242 26 287 73Q316 103 334 153T356 233T361 278Z" data-c="1D70E"></path></g></g></g></svg></mjx-container></span> 是训练集标准差。</p>
+<h3>6.1 项目源码</h3>
+<pre><code class="language-python">def scaler(fit: pd.DataFrame, k: str) -&gt; dict:
+    return dict(mean=float(fit[k].mean()),
+                std=float(fit[k].std(ddof=0)))
+</code></pre>
+<p>输入：</p>
+<ul>
+<li><code>fit</code>：训练集 DataFrame。</li>
+<li><code>k</code>：KPI名称，本项目为 <code>"A"</code>。</li>
+</ul>
+<p>返回值是一个字典。根据项目记录，其数值约为：</p>
+<pre><code class="language-python">{
+    "mean": 3399.1567,
+    "std": 2176.6188
+}
+</code></pre>
+<p><code>ddof=0</code> 表示按照总体标准差计算，分母使用样本数量 <span aria-label="N" class="math-inline" title="N"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.545ex" role="img" style="vertical-align: 0;" viewbox="0 -683 888 683" width="2.009ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z" data-c="1D441"></path></g></g></g></svg></mjx-container></span>。</p>
+<h4>动手理解标准化</h4><section class="widget" id="standard"><h4>动手理解标准化</h4><label>原始 KPI 数值 x <input id="raw-value" max="10000" min="0" step="100" type="range" value="6000"/><output id="raw-number">6000</output></label><p>训练集均值 3399.1567；训练集标准差 2176.6188</p><div aria-live="polite" class="result" id="standard-result"></div><svg aria-label="标准化数轴" role="img" viewbox="0 0 340 70"><path d="M20 25 H320" stroke="#64748b"></path><g fill="#334155" font-size="10" text-anchor="middle"><text x="20" y="45">-2</text><text x="80" y="45">-1</text><text x="140" y="45">0</text><text x="200" y="45">1</text><text x="260" y="45">2</text><text x="320" y="45">3</text></g><circle cx="211.7" cy="25" fill="#2563eb" id="standard-dot" r="6"></circle></svg></section>
+<p>原始 KPI 数值 x 默认为6000。训练集均值3399.16，训练集标准差2176.62。</p>
+<span aria-label="z=\frac{6000-3399.1567}{2176.6188}\approx1.1949" class="math-block" title="z=\frac{6000-3399.1567}{2176.6188}\approx1.1949"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="4.661ex" role="img" style="vertical-align: -1.602ex;" viewbox="0 -1352 13850.6 2060" width="31.336ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M347 338Q337 338 294 349T231 360Q211 360 197 356T174 346T162 335T155 324L153 320Q150 317 138 317Q117 317 117 325Q117 330 120 339Q133 378 163 406T229 440Q241 442 246 442Q271 442 291 425T329 392T367 375Q389 375 411 408T434 441Q435 442 449 442H462Q468 436 468 434Q468 430 463 420T449 399T432 377T418 358L411 349Q368 298 275 214T160 106L148 94L163 93Q185 93 227 82T290 71Q328 71 360 90T402 140Q406 149 409 151T424 153Q443 153 443 143Q443 138 442 134Q425 72 376 31T278 -11Q252 -11 232 6T193 40T155 57Q111 57 76 -3Q70 -11 59 -11H54H41Q35 -5 35 -2Q35 13 93 84Q132 129 225 214T340 322Q352 338 347 338Z" data-c="1D467"></path></g><g data-mml-node="mo" transform="translate(742.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mfrac" transform="translate(1798.6,0)"><g data-mml-node="mrow" transform="translate(220,676)"><g data-mml-node="mn"><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30" transform="translate(500,0)"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30" transform="translate(1000,0)"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30" transform="translate(1500,0)"></path></g><g data-mml-node="mo" transform="translate(2222.2,0)"><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z" data-c="2212"></path></g><g data-mml-node="mn" transform="translate(3222.4,0)"><path d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" data-c="33"></path><path d="M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z" data-c="33" transform="translate(500,0)"></path><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39" transform="translate(1000,0)"></path><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39" transform="translate(1500,0)"></path><path d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" data-c="2E" transform="translate(2000,0)"></path><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31" transform="translate(2278,0)"></path><path d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" data-c="35" transform="translate(2778,0)"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36" transform="translate(3278,0)"></path><path d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" data-c="37" transform="translate(3778,0)"></path></g></g><g data-mml-node="mn" transform="translate(1831.2,-686)"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" data-c="32"></path><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31" transform="translate(500,0)"></path><path d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" data-c="37" transform="translate(1000,0)"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36" transform="translate(1500,0)"></path><path d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" data-c="2E" transform="translate(2000,0)"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36" transform="translate(2278,0)"></path><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31" transform="translate(2778,0)"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" data-c="38" transform="translate(3278,0)"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" data-c="38" transform="translate(3778,0)"></path></g><rect height="60" width="7700.4" x="120" y="220"></rect></g><g data-mml-node="mo" transform="translate(10016.8,0)"><path d="M55 319Q55 360 72 393T114 444T163 472T205 482Q207 482 213 482T223 483Q262 483 296 468T393 413L443 381Q502 346 553 346Q609 346 649 375T694 454Q694 465 698 474T708 483Q722 483 722 452Q722 386 675 338T555 289Q514 289 468 310T388 357T308 404T224 426Q164 426 125 393T83 318Q81 289 69 289Q55 289 55 319ZM55 85Q55 126 72 159T114 210T163 238T205 248Q207 248 213 248T223 249Q262 249 296 234T393 179L443 147Q502 112 553 112Q609 112 649 141T694 220Q694 249 708 249T722 217Q722 153 675 104T555 55Q514 55 468 76T388 123T308 170T224 192Q164 192 125 159T83 84Q80 55 69 55Q55 55 55 85Z" data-c="2248"></path></g><g data-mml-node="mn" transform="translate(11072.6,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path><path d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z" data-c="2E" transform="translate(500,0)"></path><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31" transform="translate(778,0)"></path><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39" transform="translate(1278,0)"></path><path d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" data-c="34" transform="translate(1778,0)"></path><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39" transform="translate(2278,0)"></path></g></g></g></svg></mjx-container></span>
+<p><img alt="标准化数轴" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTE4IiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PGxpbmUgeDE9IjQ1IiB5MT0iNDgiIHgyPSI3MTUiIHkyPSI0OCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI0NSIgeTE9IjQwIiB4Mj0iNDUiIHkyPSI1NyIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjQ1IiB5PSI3NyIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+LTI8L3RleHQ+PGxpbmUgeDE9IjE3OSIgeTE9IjQwIiB4Mj0iMTc5IiB5Mj0iNTciIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIxNzkiIHk9Ijc3IiBmb250LXNpemU9IjE2IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4tMTwvdGV4dD48bGluZSB4MT0iMzEzIiB5MT0iNDAiIHgyPSIzMTMiIHkyPSI1NyIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjMxMyIgeT0iNzciIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjA8L3RleHQ+PGxpbmUgeDE9IjQ0NyIgeTE9IjQwIiB4Mj0iNDQ3IiB5Mj0iNTciIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI0NDciIHk9Ijc3IiBmb250LXNpemU9IjE2IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4xPC90ZXh0PjxsaW5lIHgxPSI1ODEiIHkxPSI0MCIgeDI9IjU4MSIgeTI9IjU3IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTgxIiB5PSI3NyIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MjwvdGV4dD48bGluZSB4MT0iNzE1IiB5MT0iNDAiIHgyPSI3MTUiIHkyPSI1NyIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjcxNSIgeT0iNzciIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjM8L3RleHQ+PGNpcmNsZSBjeD0iNDczLjExNjY5MjA5MTQyMTgiIGN5PSI0OCIgcj0iOSIgZmlsbD0iIzI1NjNlYiIvPjx0ZXh0IHg9IjQ3My4xMTY2OTIwOTE0MjE4IiB5PSIyNSIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzI1NjNlYiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+MS4xOTQ5PC90ZXh0Pjx0ZXh0IHg9IjM4MCIgeT0iMTA1IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj7moIflh4bljJbmlbDlgLwgejwvdGV4dD48L2c+PC9zdmc+"/></p>
+<p>标准化后，0代表训练集均值，1代表比训练集均值高一个标准差。独立 HTML 提供0–10000（步长100）的数值滑块。</p>
+<h3>6.2 为什么必须使用训练集的均值和标准差？</h3>
+<p>这是一个重要面试问题。</p>
+<p>如果使用整个数据集计算均值和标准差，那么训练过程就间接利用了未来测试数据的分布信息。</p>
+<p>如果测试数据出现整体漂移，重新计算测试集自己的均值甚至可能掩盖这种异常。</p>
+<p>因此正确做法是：</p>
+<ul>
+<li>在训练集上计算均值、标准差。</li>
+<li>保存这两个参数。</li>
+<li>校准集、测试集、后续推理全部使用相同参数。</li>
+</ul>
+<p>你的项目把这些参数保存在 <code>manifest.json</code> 中。</p>
+<p>同时，F05 缺陷注入会故意修改均值参数，检查平台能否发现标准化参数不一致。</p>
+<h2 id="section-7">七、滑动窗口 Sliding Window</h2>
+<p><strong>这是本节课最重要的 AI 数据处理知识。</strong></p>
+<p>神经网络如何理解时间序列？</p>
+<p>如果只把当前时刻的 KPI 数值输入模型，模型就缺乏历史信息，难以判断这个数值是正常的周期性变化，还是异常。</p>
+<p>因此，我们将一段连续的历史数据作为一个模型输入。</p>
+<h3>7.1 什么是滑动窗口？</h3>
+<h4>交互演示：滑动窗口</h4><section class="widget" id="window-demo"><h4>滑动窗口</h4><label>窗口大小 <input id="win-size" max="6" min="2" step="1" type="range" value="4"/><output id="win-number">4</output></label><div class="cells" id="win-cells"></div><button id="win-prev">上一个</button> <button id="win-next">下一个</button><div aria-live="polite" class="result" id="win-result"></div><p class="small">教学示例。真实项目的窗口大小为96。</p></section>
+<p>教学序列：</p>
+<pre><code class="language-python">[3200,3300,3100,3400,3500,3300,3200,8500,3400,3500,3100,3200]
+</code></pre>
+<p><img alt="滑动窗口" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTc1IiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHJlY3QgeD0iMTYiIHk9Ijg1IiB3aWR0aD0iNTciIGhlaWdodD0iMzUiIHJ4PSI1IiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuODUiLz48dGV4dCB4PSI0NC41IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4zMjAwPC90ZXh0Pjx0ZXh0IHg9IjQ0LjUiIHk9IjE0MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MDwvdGV4dD48cmVjdCB4PSI3NyIgeT0iODUiIHdpZHRoPSI1NyIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjx0ZXh0IHg9IjEwNS41IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4zMzAwPC90ZXh0Pjx0ZXh0IHg9IjEwNS41IiB5PSIxNDEiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjE8L3RleHQ+PHJlY3QgeD0iMTM4IiB5PSI4NSIgd2lkdGg9IjU3IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iMTY2LjUiIHk9IjEwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjMxMDA8L3RleHQ+PHRleHQgeD0iMTY2LjUiIHk9IjE0MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MjwvdGV4dD48cmVjdCB4PSIxOTkiIHk9Ijg1IiB3aWR0aD0iNTciIGhlaWdodD0iMzUiIHJ4PSI1IiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuODUiLz48dGV4dCB4PSIyMjcuNSIgeT0iMTA4IiBmb250LXNpemU9IjE1IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MzQwMDwvdGV4dD48dGV4dCB4PSIyMjcuNSIgeT0iMTQxIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4zPC90ZXh0PjxyZWN0IHg9IjI2MCIgeT0iODUiIHdpZHRoPSI1NyIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiNlOGVkZjQiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjx0ZXh0IHg9IjI4OC41IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjM1MDA8L3RleHQ+PHRleHQgeD0iMjg4LjUiIHk9IjE0MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+NDwvdGV4dD48cmVjdCB4PSIzMjEiIHk9Ijg1IiB3aWR0aD0iNTciIGhlaWdodD0iMzUiIHJ4PSI1IiBmaWxsPSIjZThlZGY0IiBmaWxsLW9wYWNpdHk9IjAuODUiLz48dGV4dCB4PSIzNDkuNSIgeT0iMTA4IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4zMzAwPC90ZXh0Pjx0ZXh0IHg9IjM0OS41IiB5PSIxNDEiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjU8L3RleHQ+PHJlY3QgeD0iMzgyIiB5PSI4NSIgd2lkdGg9IjU3IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iNDEwLjUiIHk9IjEwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MzIwMDwvdGV4dD48dGV4dCB4PSI0MTAuNSIgeT0iMTQxIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj42PC90ZXh0PjxyZWN0IHg9IjQ0MyIgeT0iODUiIHdpZHRoPSI1NyIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiNlOGVkZjQiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjx0ZXh0IHg9IjQ3MS41IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjg1MDA8L3RleHQ+PHRleHQgeD0iNDcxLjUiIHk9IjE0MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+NzwvdGV4dD48cmVjdCB4PSI1MDQiIHk9Ijg1IiB3aWR0aD0iNTciIGhlaWdodD0iMzUiIHJ4PSI1IiBmaWxsPSIjZThlZGY0IiBmaWxsLW9wYWNpdHk9IjAuODUiLz48dGV4dCB4PSI1MzIuNSIgeT0iMTA4IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4zNDAwPC90ZXh0Pjx0ZXh0IHg9IjUzMi41IiB5PSIxNDEiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjg8L3RleHQ+PHJlY3QgeD0iNTY1IiB5PSI4NSIgd2lkdGg9IjU3IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iNTkzLjUiIHk9IjEwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MzUwMDwvdGV4dD48dGV4dCB4PSI1OTMuNSIgeT0iMTQxIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj45PC90ZXh0PjxyZWN0IHg9IjYyNiIgeT0iODUiIHdpZHRoPSI1NyIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiNlOGVkZjQiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjx0ZXh0IHg9IjY1NC41IiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSI0MDAiPjMxMDA8L3RleHQ+PHRleHQgeD0iNjU0LjUiIHk9IjE0MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MTA8L3RleHQ+PHJlY3QgeD0iNjg3IiB5PSI4NSIgd2lkdGg9IjU3IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iNzE1LjUiIHk9IjEwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+MzIwMDwvdGV4dD48dGV4dCB4PSI3MTUuNSIgeT0iMTQxIiBmb250LXNpemU9IjEzIiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj4xMTwvdGV4dD48cGF0aCBkPSJNNDQuNTAgNTIuMzggTDEwNS41MCA1MS42MiBMMTY2LjUwIDUzLjE1IEwyMjcuNTAgNTAuODUgTDI4OC41MCA1MC4wOCBMMzQ5LjUwIDUxLjYyIEw0MTAuNTAgNTIuMzggTDQ3MS41MCAxMS42MiBMNTMyLjUwIDUwLjg1IEw1OTMuNTAgNTAuMDggTDY1NC41MCA1My4xNSBMNzE1LjUwIDUyLjM4IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHJlY3QgeD0iMTMiIHk9IjciIHdpZHRoPSIyNDYiIGhlaWdodD0iMTE2IiByeD0iNSIgZmlsbD0ibm9uZSIgZmlsbC1vcGFjaXR5PSIxIiBzdHJva2U9IiMyNTYzZWIiLz48dGV4dCB4PSIzODAiIHk9IjE2NSIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+56qX5Y+jIDEvOe+8m+acgOWQjuS4gOS4quaXtumXtOe0ouW8lSAzPC90ZXh0PjwvZz48L3N2Zz4="/></p>
+<p>默认窗口大小为4，第1个窗口（标准化前）：<code>[3200,3300,3100,3400]</code>，对应待检测时间点索引3。独立 HTML 中可以调整窗口大小（2–6）并点击上一个、下一个。</p>
+<p>教学示例。真实项目的窗口大小为96。</p>
+<p>滑动窗口的长度为4时，12个时间点可以产生9个窗口。</p>
+<p>一般来说，如果原始序列长度为 <span aria-label="N" class="math-inline" title="N"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.545ex" role="img" style="vertical-align: 0;" viewbox="0 -683 888 683" width="2.009ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z" data-c="1D441"></path></g></g></g></svg></mjx-container></span>，窗口大小为 <span aria-label="W" class="math-inline" title="W"><mjx-container class="MathJax" jax="SVG"><svg focusable="false" height="1.595ex" role="img" style="vertical-align: -0.05ex;" viewbox="0 -683 1048 705" width="2.371ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z" data-c="1D44A"></path></g></g></g></svg></mjx-container></span>，每次向后移动一个位置：</p>
+<span aria-label="\text{窗口数量}=N-W+1" class="math-block" title="\text{窗口数量}=N-W+1"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="2.149ex" role="img" style="vertical-align: -0.452ex;" viewbox="0 -750 10214.4 950" width="23.11ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mtext"><text data-variant="normal" font-family="serif" font-size="884px" transform="scale(1,-1)">窗</text><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(1000,0) scale(1,-1)">口</text><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(2000,0) scale(1,-1)">数</text><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(3000,0) scale(1,-1)">量</text></g><g data-mml-node="mo" transform="translate(4277.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mi" transform="translate(5333.6,0)"><path d="M234 637Q231 637 226 637Q201 637 196 638T191 649Q191 676 202 682Q204 683 299 683Q376 683 387 683T401 677Q612 181 616 168L670 381Q723 592 723 606Q723 633 659 637Q635 637 635 648Q635 650 637 660Q641 676 643 679T653 683Q656 683 684 682T767 680Q817 680 843 681T873 682Q888 682 888 672Q888 650 880 642Q878 637 858 637Q787 633 769 597L620 7Q618 0 599 0Q585 0 582 2Q579 5 453 305L326 604L261 344Q196 88 196 79Q201 46 268 46H278Q284 41 284 38T282 19Q278 6 272 0H259Q228 2 151 2Q123 2 100 2T63 2T46 1Q31 1 31 10Q31 14 34 26T39 40Q41 46 62 46Q130 49 150 85Q154 91 221 362L289 634Q287 635 234 637Z" data-c="1D441"></path></g><g data-mml-node="mo" transform="translate(6443.8,0)"><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z" data-c="2212"></path></g><g data-mml-node="mi" transform="translate(7444,0)"><path d="M436 683Q450 683 486 682T553 680Q604 680 638 681T677 682Q695 682 695 674Q695 670 692 659Q687 641 683 639T661 637Q636 636 621 632T600 624T597 615Q597 603 613 377T629 138L631 141Q633 144 637 151T649 170T666 200T690 241T720 295T759 362Q863 546 877 572T892 604Q892 619 873 628T831 637Q817 637 817 647Q817 650 819 660Q823 676 825 679T839 682Q842 682 856 682T895 682T949 681Q1015 681 1034 683Q1048 683 1048 672Q1048 666 1045 655T1038 640T1028 637Q1006 637 988 631T958 617T939 600T927 584L923 578L754 282Q586 -14 585 -15Q579 -22 561 -22Q546 -22 542 -17Q539 -14 523 229T506 480L494 462Q472 425 366 239Q222 -13 220 -15T215 -19Q210 -22 197 -22Q178 -22 176 -15Q176 -12 154 304T131 622Q129 631 121 633T82 637H58Q51 644 51 648Q52 671 64 683H76Q118 680 176 680Q301 680 313 683H323Q329 677 329 674T327 656Q322 641 318 637H297Q236 634 232 620Q262 160 266 136L501 550L499 587Q496 629 489 632Q483 636 447 637Q428 637 422 639T416 648Q416 650 418 660Q419 664 420 669T421 676T424 680T428 682T436 683Z" data-c="1D44A"></path></g><g data-mml-node="mo" transform="translate(8714.2,0)"><path d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z" data-c="2B"></path></g><g data-mml-node="mn" transform="translate(9714.4,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path></g></g></g></svg></mjx-container></span>
+<h3>7.2 为什么项目选择96？</h3>
+<p>EON 每隔15分钟采集一个数据点。</p>
+<p>因此：</p>
+<span aria-label="96\times15=1440\text{ 分钟}=24\text{ 小时}" class="math-block" title="96\times15=1440\text{ 分钟}=24\text{ 小时}"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="2.149ex" role="img" style="vertical-align: -0.452ex;" viewbox="0 -750 13389.6 950" width="30.293ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(1222.2,0)"><path d="M630 29Q630 9 609 9Q604 9 587 25T493 118L389 222L284 117Q178 13 175 11Q171 9 168 9Q160 9 154 15T147 29Q147 36 161 51T255 146L359 250L255 354Q174 435 161 449T147 471Q147 480 153 485T168 490Q173 490 175 489Q178 487 284 383L389 278L493 382Q570 459 587 475T609 491Q630 491 630 471Q630 464 620 453T522 355L418 250L522 145Q606 61 618 48T630 29Z" data-c="D7"></path></g><g data-mml-node="mn" transform="translate(2222.4,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path><path d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" data-c="35" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(3500.2,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mn" transform="translate(4556,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path><path d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" data-c="34" transform="translate(500,0)"></path><path d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" data-c="34" transform="translate(1000,0)"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30" transform="translate(1500,0)"></path></g><g data-mml-node="mtext" transform="translate(6556,0)"><path d="" data-c="A0"></path><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(250,0) scale(1,-1)">分</text><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(1250,0) scale(1,-1)">钟</text></g><g data-mml-node="mo" transform="translate(9083.8,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mn" transform="translate(10139.6,0)"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" data-c="32"></path><path d="M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z" data-c="34" transform="translate(500,0)"></path></g><g data-mml-node="mtext" transform="translate(11139.6,0)"><path d="" data-c="A0"></path><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(250,0) scale(1,-1)">小</text><text data-variant="normal" font-family="serif" font-size="884px" transform="translate(1250,0) scale(1,-1)">时</text></g></g></g></svg></mjx-container></span>
+<p>也就是说，每个窗口包含一天的 KPI 观测值。</p>
+<p>这样做能够为模型提供较长的历史上下文。选择96是本项目的设计参数，并不是爱立信规定的标准，也不代表已经证明它是最优窗口大小。</p>
+<h3>7.3 真实源码</h3>
+<pre><code class="language-python">def windows(series: np.ndarray, meta: dict) -&gt; np.ndarray:
+    w = meta["training"]["window"]
+
+    if series.ndim != 1 or len(series) &lt; w or not np.isfinite(series).all():
+        raise ValueError("invalid series")
+
+    a = ((series - meta["mean"]) / meta["std"]).astype("float32")
+
+    return np.lib.stride_tricks.sliding_window_view(a, w)[:, None, :].copy()
+</code></pre>
+<p>逐步理解这段代码。</p>
+<p>第一步，检查输入是否合法。</p>
+<ul>
+<li><code>series.ndim != 1</code>：输入必须是一维数组。</li>
+<li><code>len(series) &lt; w</code>：数据长度不能小于窗口大小。</li>
+<li><code>np.isfinite(series).all()</code>：所有数值必须有限。</li>
+</ul>
+<p>第二步，执行标准化，并转换成 float32 数据类型。</p>
+<p>第三步，构建滑动窗口。</p>
+<pre><code class="language-python">np.lib.stride_tricks.sliding_window_view(a, w)
+</code></pre>
+<p>这是 NumPy 提供的滑动窗口函数，返回一个共享原数组底层数据的窗口视图。</p>
+<p>输入形状：</p>
+<pre><code class="language-python">a.shape  # (2880,)
+w = 96
+</code></pre>
+<p>输出形状：</p>
+<pre><code class="language-python">(2785, 96)
+</code></pre>
+<p>因为：</p>
+<span aria-label="2880-96+1=2785" class="math-block" title="2880-96+1=2785"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="1.715ex" role="img" style="vertical-align: -0.186ex;" viewbox="0 -676 9278.4 758" width="20.992ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" data-c="32"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" data-c="38" transform="translate(500,0)"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" data-c="38" transform="translate(1000,0)"></path><path d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z" data-c="30" transform="translate(1500,0)"></path></g><g data-mml-node="mo" transform="translate(2222.2,0)"><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z" data-c="2212"></path></g><g data-mml-node="mn" transform="translate(3222.4,0)"><path d="M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z" data-c="39"></path><path d="M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z" data-c="36" transform="translate(500,0)"></path></g><g data-mml-node="mo" transform="translate(4444.7,0)"><path d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z" data-c="2B"></path></g><g data-mml-node="mn" transform="translate(5444.9,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z" data-c="31"></path></g><g data-mml-node="mo" transform="translate(6222.7,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z" data-c="3D"></path></g><g data-mml-node="mn" transform="translate(7278.4,0)"><path d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z" data-c="32"></path><path d="M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z" data-c="37" transform="translate(500,0)"></path><path d="M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z" data-c="38" transform="translate(1000,0)"></path><path d="M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z" data-c="35" transform="translate(1500,0)"></path></g></g></g></svg></mjx-container></span>
+<h3>7.4 为什么还要写 <code>[:, None, :]</code>？</h3>
+<p>这是 NumPy 数组索引中非常常见的一种写法，用于增加一个新的维度。</p>
+<p><img alt="增加 Channel 维度" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMjI1IiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHJlY3QgeD0iNTUiIHk9IjIwIiB3aWR0aD0iMTciIGhlaWdodD0iMTAiIHJ4PSIxIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI3NCIgeT0iMjAiIHdpZHRoPSIxNyIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjkzIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMTEyIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMTMxIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMTUwIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMTY5IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMTg4IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjA3IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjI2IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjQ1IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjY0IiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjgzIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMzAyIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMzIxIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMzQwIiB5PSIyMCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTUiIHk9IjMyIiB3aWR0aD0iMTciIGhlaWdodD0iMTAiIHJ4PSIxIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuNDEwMDAwMDAwMDAwMDAwMDMiLz48cmVjdCB4PSI3NCIgeT0iMzIiIHdpZHRoPSIxNyIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMC40MTAwMDAwMDAwMDAwMDAwMyIvPjxyZWN0IHg9IjkzIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMTEyIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMTMxIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMTUwIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMTY5IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMTg4IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMjA3IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMjI2IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMjQ1IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMjY0IiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMjgzIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMzAyIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMzIxIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iMzQwIiB5PSIzMiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjQxMDAwMDAwMDAwMDAwMDAzIi8+PHJlY3QgeD0iNTUiIHk9IjQ0IiB3aWR0aD0iMTciIGhlaWdodD0iMTAiIHJ4PSIxIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuNTQiLz48cmVjdCB4PSI3NCIgeT0iNDQiIHdpZHRoPSIxNyIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMC41NCIvPjxyZWN0IHg9IjkzIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMTEyIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMTMxIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMTUwIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMTY5IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMTg4IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMjA3IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMjI2IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMjQ1IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMjY0IiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMjgzIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMzAyIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMzIxIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iMzQwIiB5PSI0NCIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjU0Ii8+PHJlY3QgeD0iNTUiIHk9IjU2IiB3aWR0aD0iMTciIGhlaWdodD0iMTAiIHJ4PSIxIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuNjciLz48cmVjdCB4PSI3NCIgeT0iNTYiIHdpZHRoPSIxNyIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMC42NyIvPjxyZWN0IHg9IjkzIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMTEyIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMTMxIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMTUwIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMTY5IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMTg4IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMjA3IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMjI2IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMjQ1IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMjY0IiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMjgzIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMzAyIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMzIxIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHJlY3QgeD0iMzQwIiB5PSI1NiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjEwIiByeD0iMSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjY3Ii8+PHRleHQgeD0iMjA4IiB5PSI5MyIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+WzI3ODUsIDk2XTwvdGV4dD48dGV4dCB4PSIzODAiIHk9IjExMiIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+4oaSICBbOiwgTm9uZSwgOl0gIOKGkjwvdGV4dD48cmVjdCB4PSI0NzAiIHk9IjQyIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iIzBkOTQ4OCIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9IiMwZDk0ODgiLz48cmVjdCB4PSI0ODAiIHk9IjU2IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iIzBkOTQ4OCIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9IiMwZDk0ODgiLz48cmVjdCB4PSI0OTAiIHk9IjcwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iIzBkOTQ4OCIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9IiMwZDk0ODgiLz48cmVjdCB4PSI1MDAiIHk9Ijg0IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iIzBkOTQ4OCIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9IiMwZDk0ODgiLz48dGV4dCB4PSI2MTAiIHk9IjE1MSIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+WzI3ODUsIDEsIDk2XTwvdGV4dD48dGV4dCB4PSIzODAiIHk9IjIwNyIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+5aKe5Yqg5LiA5LiqIENoYW5uZWwg57u05bqmPC90ZXh0PjwvZz48L3N2Zz4="/></p>
+<p>因为 PyTorch 的 <code>nn.Conv1d</code>（一维卷积层）要求输入形状为：</p>
+<span aria-label="[\text{Batch},\text{Channels},\text{Length}]" class="math-block" title="[\text{Batch},\text{Channels},\text{Length}]"><mjx-container class="MathJax" display="true" jax="SVG"><svg focusable="false" height="2.262ex" role="img" style="vertical-align: -0.566ex;" viewbox="0 -750 11118.3 1000" width="25.155ex" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor" stroke="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mo"><path d="M118 -250V750H255V710H158V-210H255V-250H118Z" data-c="5B"></path></g><g data-mml-node="mtext" transform="translate(278,0)"><path d="M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z" data-c="42"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" data-c="61" transform="translate(708,0)"></path><path d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" data-c="74" transform="translate(1208,0)"></path><path d="M370 305T349 305T313 320T297 358Q297 381 312 396Q317 401 317 402T307 404Q281 408 258 408Q209 408 178 376Q131 329 131 219Q131 137 162 90Q203 29 272 29Q313 29 338 55T374 117Q376 125 379 127T395 129H409Q415 123 415 120Q415 116 411 104T395 71T366 33T318 2T249 -11Q163 -11 99 53T34 214Q34 318 99 383T250 448T370 421T404 357Q404 334 387 320Z" data-c="63" transform="translate(1597,0)"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 124T102 167T103 217T103 272T103 329Q103 366 103 407T103 482T102 542T102 586T102 603Q99 622 88 628T43 637H25V660Q25 683 27 683L37 684Q47 685 66 686T103 688Q120 689 140 690T170 693T181 694H184V367Q244 442 328 442Q451 442 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="68" transform="translate(2041,0)"></path></g><g data-mml-node="mo" transform="translate(2875,0)"><path d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" data-c="2C"></path></g><g data-mml-node="mtext" transform="translate(3319.7,0)"><path d="M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z" data-c="43"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 124T102 167T103 217T103 272T103 329Q103 366 103 407T103 482T102 542T102 586T102 603Q99 622 88 628T43 637H25V660Q25 683 27 683L37 684Q47 685 66 686T103 688Q120 689 140 690T170 693T181 694H184V367Q244 442 328 442Q451 442 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="68" transform="translate(722,0)"></path><path d="M137 305T115 305T78 320T63 359Q63 394 97 421T218 448Q291 448 336 416T396 340Q401 326 401 309T402 194V124Q402 76 407 58T428 40Q443 40 448 56T453 109V145H493V106Q492 66 490 59Q481 29 455 12T400 -6T353 12T329 54V58L327 55Q325 52 322 49T314 40T302 29T287 17T269 6T247 -2T221 -8T190 -11Q130 -11 82 20T34 107Q34 128 41 147T68 188T116 225T194 253T304 268H318V290Q318 324 312 340Q290 411 215 411Q197 411 181 410T156 406T148 403Q170 388 170 359Q170 334 154 320ZM126 106Q126 75 150 51T209 26Q247 26 276 49T315 109Q317 116 318 175Q318 233 317 233Q309 233 296 232T251 223T193 203T147 166T126 106Z" data-c="61" transform="translate(1278,0)"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="6E" transform="translate(1778,0)"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="6E" transform="translate(2334,0)"></path><path d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" data-c="65" transform="translate(2890,0)"></path><path d="M42 46H56Q95 46 103 60V68Q103 77 103 91T103 124T104 167T104 217T104 272T104 329Q104 366 104 407T104 482T104 542T103 586T103 603Q100 622 89 628T44 637H26V660Q26 683 28 683L38 684Q48 685 67 686T104 688Q121 689 141 690T171 693T182 694H185V379Q185 62 186 60Q190 52 198 49Q219 46 247 46H263V0H255L232 1Q209 2 183 2T145 3T107 3T57 1L34 0H26V46H42Z" data-c="6C" transform="translate(3334,0)"></path><path d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z" data-c="73" transform="translate(3612,0)"></path></g><g data-mml-node="mo" transform="translate(7325.7,0)"><path d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z" data-c="2C"></path></g><g data-mml-node="mtext" transform="translate(7770.3,0)"><path d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q48 680 182 680Q324 680 348 683H360V637H333Q273 637 258 635T233 622L232 342V129Q232 57 237 52Q243 47 313 47Q384 47 410 53Q470 70 498 110T536 221Q536 226 537 238T540 261T542 272T562 273H582V268Q580 265 568 137T554 5V0H25V46H58Q100 47 109 49T128 61V622Z" data-c="4C"></path><path d="M28 218Q28 273 48 318T98 391T163 433T229 448Q282 448 320 430T378 380T406 316T415 245Q415 238 408 231H126V216Q126 68 226 36Q246 30 270 30Q312 30 342 62Q359 79 369 104L379 128Q382 131 395 131H398Q415 131 415 121Q415 117 412 108Q393 53 349 21T250 -11Q155 -11 92 58T28 218ZM333 275Q322 403 238 411H236Q228 411 220 410T195 402T166 381T143 340T127 274V267H333V275Z" data-c="65" transform="translate(625,0)"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 122T103 161T103 203Q103 234 103 269T102 328V351Q99 370 88 376T43 385H25V408Q25 431 27 431L37 432Q47 433 65 434T102 436Q119 437 138 438T167 441T178 442H181V402Q181 364 182 364T187 369T199 384T218 402T247 421T285 437Q305 442 336 442Q450 438 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="6E" transform="translate(1069,0)"></path><path d="M329 409Q373 453 429 453Q459 453 472 434T485 396Q485 382 476 371T449 360Q416 360 412 390Q410 404 415 411Q415 412 416 414V415Q388 412 363 393Q355 388 355 386Q355 385 359 381T368 369T379 351T388 325T392 292Q392 230 343 187T222 143Q172 143 123 171Q112 153 112 133Q112 98 138 81Q147 75 155 75T227 73Q311 72 335 67Q396 58 431 26Q470 -13 470 -72Q470 -139 392 -175Q332 -206 250 -206Q167 -206 107 -175Q29 -140 29 -75Q29 -39 50 -15T92 18L103 24Q67 55 67 108Q67 155 96 193Q52 237 52 292Q52 355 102 398T223 442Q274 442 318 416L329 409ZM299 343Q294 371 273 387T221 404Q192 404 171 388T145 343Q142 326 142 292Q142 248 149 227T179 192Q196 182 222 182Q244 182 260 189T283 207T294 227T299 242Q302 258 302 292T299 343ZM403 -75Q403 -50 389 -34T348 -11T299 -2T245 0H218Q151 0 138 -6Q118 -15 107 -34T95 -74Q95 -84 101 -97T122 -127T170 -155T250 -167Q319 -167 361 -139T403 -75Z" data-c="67" transform="translate(1625,0)"></path><path d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" data-c="74" transform="translate(2125,0)"></path><path d="M41 46H55Q94 46 102 60V68Q102 77 102 91T102 124T102 167T103 217T103 272T103 329Q103 366 103 407T103 482T102 542T102 586T102 603Q99 622 88 628T43 637H25V660Q25 683 27 683L37 684Q47 685 66 686T103 688Q120 689 140 690T170 693T181 694H184V367Q244 442 328 442Q451 442 463 329Q464 322 464 190V104Q464 66 466 59T477 49Q498 46 526 46H542V0H534L510 1Q487 2 460 2T422 3Q319 3 310 0H302V46H318Q379 46 379 62Q380 64 380 200Q379 335 378 343Q372 371 358 385T334 402T308 404Q263 404 229 370Q202 343 195 315T187 232V168V108Q187 78 188 68T191 55T200 49Q221 46 249 46H265V0H257L234 1Q210 2 183 2T145 3Q42 3 33 0H25V46H41Z" data-c="68" transform="translate(2514,0)"></path></g><g data-mml-node="mo" transform="translate(10840.3,0)"><path d="M22 710V750H159V-250H22V-210H119V710H22Z" data-c="5D"></path></g></g></g></svg></mjx-container></span>
+<p>所以需要三个维度。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align:right">项目实际数值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch</td>
+<td style="text-align:right">2785</td>
+<td>一共2785个窗口</td>
+</tr>
+<tr>
+<td>Channels</td>
+<td style="text-align:right">1</td>
+<td>只使用 KPI A</td>
+</tr>
+<tr>
+<td>Length</td>
+<td style="text-align:right">96</td>
+<td>每个窗口96个时间点</td>
+</tr>
+</tbody>
+</table>
+<p>最后的 <code>.copy()</code> 会创建独立的数组存储，不再直接共享原始滑动窗口视图的底层内存。</p>
+<p>这对后续数据扰动、测试隔离和推理数据处理都有意义。</p>
+<hr/>
+<h2 id="section-8">八、标签对齐：为什么2880个标签最后只剩2785个？</h2>
+<p>这是一个容易被忽略的工程问题，也是非常值得掌握的面试知识。</p>
+<p>打开 <a href="https://github.com/corefrank/AI-Model-TestBench/blob/main/src/ai_model_testbench/tasks.py">tasks.py</a>。</p>
+<p>真实源码：</p>
+<pre><code class="language-python">def generate_test_inputs(self, parts: tuple) -&gt; tuple:
+    self.validate_dataset(parts)
+    test = parts[2]
+    return (
+        test[self.k].to_numpy(copy=True),
+        (test["Anomaly_" + self.k].to_numpy()[self.w - 1:] != 0).astype(int),
+        test.Timestamp.to_numpy()[self.w - 1:],
+    )
+</code></pre>
+<p>这段代码返回三个对象：</p>
+<table>
+<thead>
+<tr>
+<th>返回值</th>
+<th>Shape</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw</code></td>
+<td><code>(2880,)</code></td>
+<td>原始 KPI 序列</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><code>(2785,)</code></td>
+<td>异常标签</td>
+</tr>
+<tr>
+<td><code>ts</code></td>
+<td><code>(2785,)</code></td>
+<td>对应时间戳</td>
+</tr>
+</tbody>
+</table>
+<p>为什么标签要从 <code>self.w - 1</code> 开始截取？</p>
+<p>因为每个96点窗口只预测最后一个时间点是否异常。</p>
+<p><img alt="标签与窗口对齐示意" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMjQwIiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHJlY3QgeD0iMTEwIiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMTQ0IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDA8L3RleHQ+PHJlY3QgeD0iMTgyIiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMjE2IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDE8L3RleHQ+PHJlY3QgeD0iMjU0IiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMjg4IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDI8L3RleHQ+PHJlY3QgeD0iMzI2IiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iMzYwIiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDM8L3RleHQ+PHJlY3QgeD0iMzk4IiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNDMyIiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDQ8L3RleHQ+PHJlY3QgeD0iNDcwIiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNTA0IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDU8L3RleHQ+PHJlY3QgeD0iNTQyIiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNTc2IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDY8L3RleHQ+PHJlY3QgeD0iNjE0IiB5PSIxOCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNjQ4IiB5PSI0MiIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+dDc8L3RleHQ+PHRleHQgeD0iOTYiIHk9Ijk2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXdlaWdodD0iNDAwIj7nqpflj6MxPC90ZXh0PjxyZWN0IHg9IjExMCIgeT0iNzIiIHdpZHRoPSIyODQiIGhlaWdodD0iMzUiIHJ4PSIzIiBmaWxsPSIjMjU2M2ViIiBmaWxsLW9wYWNpdHk9IjAuMTgiIHN0cm9rZT0iIzI1NjNlYiIvPjxyZWN0IHg9IjMyNiIgeT0iNzIiIHdpZHRoPSI2OCIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiMyNTYzZWIiIGZpbGwtb3BhY2l0eT0iMSIvPjx0ZXh0IHg9IjM2MCIgeT0iOTUiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj55MzwvdGV4dD48dGV4dCB4PSI5NiIgeT0iMTQ0IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXdlaWdodD0iNDAwIj7nqpflj6MyPC90ZXh0PjxyZWN0IHg9IjE4MiIgeT0iMTIwIiB3aWR0aD0iMjg0IiBoZWlnaHQ9IjM1IiByeD0iMyIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjE4IiBzdHJva2U9IiMyNTYzZWIiLz48cmVjdCB4PSIzOTgiIHk9IjEyMCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNDMyIiB5PSIxNDMiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj55NDwvdGV4dD48dGV4dCB4PSI5NiIgeT0iMTkyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMTcyNDNhIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXdlaWdodD0iNDAwIj7nqpflj6MzPC90ZXh0PjxyZWN0IHg9IjI1NCIgeT0iMTY4IiB3aWR0aD0iMjg0IiBoZWlnaHQ9IjM1IiByeD0iMyIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjE4IiBzdHJva2U9IiMyNTYzZWIiLz48cmVjdCB4PSI0NzAiIHk9IjE2OCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM1IiByeD0iNSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIxIi8+PHRleHQgeD0iNTA0IiB5PSIxOTEiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iNDAwIj55NTwvdGV4dD48dGV4dCB4PSIzODAiIHk9IjIyOCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjQwMCI+6JOd6Imy5rex5qC877ya5a+55bqU5pyA5ZCO5LiA5Liq5pe26Ze054K555qE55yf5a6e5qCH562+PC90ZXh0PjwvZz48L3N2Zz4="/></p>
+<p>用窗口大小4代替实际的96进行演示。深色格为当前窗口对应的真实标签。</p>
+<p>在实际项目中：</p>
+<table>
+<thead>
+<tr>
+<th>窗口</th>
+<th>包含原始时间点</th>
+<th>对应标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1个</td>
+<td>0～95</td>
+<td>y[95]</td>
+</tr>
+<tr>
+<td>第2个</td>
+<td>1～96</td>
+<td>y[96]</td>
+</tr>
+<tr>
+<td>第3个</td>
+<td>2～97</td>
+<td>y[97]</td>
+</tr>
+<tr>
+<td>最后一个</td>
+<td>2784～2879</td>
+<td>y[2879]</td>
+</tr>
+</tbody>
+</table>
+<p>因此，原始标签的前95个必须舍弃。</p>
+<pre><code class="language-python">labels[95:]
+</code></pre>
+<p>这里还有两个 Python/NumPy 知识点：</p>
+<pre><code class="language-python">(labels != 0).astype(int)
+</code></pre>
+<p>假设原始标签是：</p>
+<pre><code class="language-python">[-1, 0, 0, 1, -1]
+</code></pre>
+<p>执行 <code>!= 0</code>：</p>
+<pre><code class="language-python">[True, False, False, True, True]
+</code></pre>
+<p>再执行 <code>.astype(int)</code>：</p>
+<pre><code class="language-python">[1, 0, 0, 1, 1]
+</code></pre>
+<p>这就是你的项目如何将偏高、偏低异常统一转换成二分类标签。</p>
+<h2 id="section-9">九、这些数据如何交给模型？</h2>
+<p>现在终于可以理解 Task Adapter 的一小部分了。</p>
+<p>真实源码：</p>
+<pre><code class="language-python">class AnomalyDetectionTask:
+    # 省略其他方法
+
+    def preprocess(self, raw: np.ndarray) -&gt; TensorDict:
+        return {"kpi": eon.windows(raw, self.meta)}
+</code></pre>
+<p>所谓 <code>preprocess()</code>，就是预处理。</p>
+<p>它接收原始时间序列，调用刚才学习的 <code>windows()</code>，将处理结果包装成一个字典。</p>
+<pre><code class="language-python">TensorDict = dict[str, np.ndarray]
+</code></pre>
+<p>这是类型别名，表示字典的键是字符串，值是 NumPy 数组。</p>
+<p>对于你的项目，实际返回结构就是：</p>
+<div class="diagram"><svg height="256pt" viewbox="0.00 0.00 331.80 255.80" width="332pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="graph0" transform="scale(1 1) rotate(0) translate(14.4 241.4)">
+<title>G</title>
+<!-- A -->
+<g class="node" id="node1">
+<title>A</title>
+<path d="M236,-227C236,-227 67,-227 67,-227 61,-227 55,-221 55,-215 55,-215 55,-203 55,-203 55,-197 61,-191 67,-191 67,-191 236,-191 236,-191 242,-191 248,-197 248,-203 248,-203 248,-215 248,-215 248,-221 242,-227 236,-227" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-205.9">输入 raw：NumPy 数组 (2880,)</text>
+</g>
+<!-- B -->
+<g class="node" id="node2">
+<title>B</title>
+<path d="M291,-166C291,-166 12,-166 12,-166 6,-166 0,-160 0,-154 0,-154 0,-138 0,-138 0,-132 6,-126 12,-126 12,-126 291,-126 291,-126 297,-126 303,-132 303,-138 303,-138 303,-154 303,-154 303,-160 297,-166 291,-166" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-149.4">preprocess → windows：标准化 + 滑动窗口 + 增加 </text>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-136.4">Channel 维度</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g class="edge" id="edge1">
+<title>A-&gt;B</title>
+<path d="M151.5,-190.68C151.5,-185.33 151.5,-179.31 151.5,-173.49" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="153.95,-173.29 151.5,-166.29 149.05,-173.29 153.95,-173.29" stroke="#64748b"></polygon>
+</g>
+<!-- C -->
+<g class="node" id="node3">
+<title>C</title>
+<path d="M233,-101C233,-101 70,-101 70,-101 64,-101 58,-95 58,-89 58,-89 58,-77 58,-77 58,-71 64,-65 70,-65 70,-65 233,-65 233,-65 239,-65 245,-71 245,-77 245,-77 245,-89 245,-89 245,-95 239,-101 233,-101" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-79.9">输出 TensorDict：kpi → array</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g class="edge" id="edge2">
+<title>B-&gt;C</title>
+<path d="M151.5,-125.7C151.5,-120.2 151.5,-114.14 151.5,-108.38" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="153.95,-108.32 151.5,-101.32 149.05,-108.32 153.95,-108.32" stroke="#64748b"></polygon>
+</g>
+<!-- D -->
+<g class="node" id="node4">
+<title>D</title>
+<path d="M268.5,-40C268.5,-40 34.5,-40 34.5,-40 28.5,-40 22.5,-34 22.5,-28 22.5,-28 22.5,-12 22.5,-12 22.5,-6 28.5,0 34.5,0 34.5,0 268.5,0 268.5,0 274.5,0 280.5,-6 280.5,-12 280.5,-12 280.5,-28 280.5,-28 280.5,-34 274.5,-40 268.5,-40" fill="#edf4fc" stroke="#7896bb"></path>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-23.4">array.shape = (2785, 1, 96)；array.dtype = </text>
+<text font-family="Noto Sans CJK SC" font-size="12.00" text-anchor="middle" x="151.5" y="-10.4">float32</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g class="edge" id="edge3">
+<title>C-&gt;D</title>
+<path d="M151.5,-64.68C151.5,-59.33 151.5,-53.31 151.5,-47.49" fill="none" stroke="#64748b"></path>
+<polygon fill="#64748b" points="153.95,-47.29 151.5,-40.29 149.05,-47.29 153.95,-47.29" stroke="#64748b"></polygon>
+</g>
+</g>
+</svg>
+<details><summary>Mermaid 源码</summary><pre><code class="language-mermaid">flowchart TD
+ A["输入 raw：NumPy 数组 (2880,)"] --&gt; B["preprocess → windows：标准化 + 滑动窗口 + 增加 Channel 维度"]
+ B --&gt; C["输出 TensorDict：kpi → array"]
+ C --&gt; D["array.shape = (2785, 1, 96)；array.dtype = float32"]
+</code></pre></details></div>
+<p>为什么一定要包装成字典，而不是直接返回 NumPy 数组？</p>
+<p>因为不同模型可能具有不同数量、不同名称的输入张量。</p>
+<p>使用命名张量字典，可以让同一个 Backend 接口接收不同模型的数据。这就是后续要讲的<strong>统一接口和解耦</strong>的基础。</p>
+<p>目前理解到这里即可。</p>
+<hr/>
+<h2 id="section-10">十、这些知识如何服务于爱立信测试岗位？</h2>
+<p>前面的内容不仅仅是在学习如何处理 AI 数据，也是在学习如何设计数据质量测试。</p>
+<p>你的项目中实际包含以下故障：</p>
+<table>
+<thead>
+<tr>
+<th>缺陷编号</th>
+<th>注入问题</th>
+<th>检测机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F01</td>
+<td>删除 KPI 列</td>
+<td>Schema 校验</td>
+</tr>
+<tr>
+<td>F02</td>
+<td>数据包含 NaN</td>
+<td>有限值校验</td>
+</tr>
+<tr>
+<td>F03</td>
+<td>时间戳乱序</td>
+<td>时间网格校验</td>
+</tr>
+<tr>
+<td>F04</td>
+<td>重复数据</td>
+<td>重复时间戳检查</td>
+</tr>
+<tr>
+<td>F05</td>
+<td>标准化均值错误</td>
+<td>Scaler 一致性检查</td>
+</tr>
+<tr>
+<td>F06</td>
+<td>训练集、校准集重叠</td>
+<td>数据泄漏检查</td>
+</tr>
+</tbody>
+</table>
+<p>在这6种故障中，原来的基础测试方案只能检测 F01、F02，而完整平台可以检测全部6种。</p>
+<p><img alt="基础测试方案2/6，完整测试平台6/6" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjAgMTYyIiByb2xlPSJpbWciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIE1pY3Jvc29mdCBZYUhlaSwgTm90byBTYW5zIENKSyBTQywgc2Fucy1zZXJpZiI+PHRleHQgeD0iMTcwIiB5PSI0MyIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC13ZWlnaHQ9IjQwMCI+5Z+656GA5rWL6K+V5pa55qGIPC90ZXh0PjxyZWN0IHg9IjE5MCIgeT0iMTgiIHdpZHRoPSI0OTAiIGhlaWdodD0iMzMiIHJ4PSI1IiBmaWxsPSIjZThlZGY0IiBmaWxsLW9wYWNpdHk9IjEiLz48cmVjdCB4PSIxOTAiIHk9IjE4IiB3aWR0aD0iMTYzLjMzMzMzMzMzMzMzMzM0IiBoZWlnaHQ9IjMzIiByeD0iNSIgZmlsbD0iIzY0NzQ4YiIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iNzIwIiB5PSI0MiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+Mi82PC90ZXh0Pjx0ZXh0IHg9IjE3MCIgeT0iOTUiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMxNzI0M2EiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtd2VpZ2h0PSI0MDAiPuWujOaVtOa1i+ivleW5s+WPsDwvdGV4dD48cmVjdCB4PSIxOTAiIHk9IjcwIiB3aWR0aD0iNDkwIiBoZWlnaHQ9IjMzIiByeD0iNSIgZmlsbD0iI2U4ZWRmNCIgZmlsbC1vcGFjaXR5PSIxIi8+PHJlY3QgeD0iMTkwIiB5PSI3MCIgd2lkdGg9IjQ5MC4wIiBoZWlnaHQ9IjMzIiByeD0iNSIgZmlsbD0iIzI1NjNlYiIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHRleHQgeD0iNzIwIiB5PSI5NCIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzE3MjQzYSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+Ni82PC90ZXh0PjwvZz48L3N2Zz4="/></p>
+<p>仅统计本节涉及的6个预定义数据缺陷，完整实验为18种故障。</p>
+<p>所以，为什么学习数据预处理时还要学习数据检查？</p>
+<p>因为在 AI 工程中，数据问题可能不会让程序直接崩溃，却会让模型产生错误预测。测试平台的职责就是尽可能在这些错误影响下游系统之前将其发现。</p>
+<h2 id="section-11">十一、动手实践</h2>
+<p>建议你在项目根目录下创建一个临时文件 <code>learn_eon.py</code>，不要修改正式源码。</p>
+<p>下面的代码直接调用你项目已有的函数。</p>
+<pre><code class="language-python">from ai_model_testbench import eon
+from ai_model_testbench.config import load_config
+from pathlib import Path
+
+cfg = load_config(Path("configs/eon.yaml"))
+
+df = eon.load()
+fit, cal, test = eon.split(df)
+
+params = eon.scaler(fit, "A")
+meta = dict(training=cfg["training"], **params)
+
+raw = test["A"].to_numpy()
+x = eon.windows(raw, meta)
+
+print("原始数据:", df.shape)
+print("训练集:", fit.shape)
+print("校准集:", cal.shape)
+print("测试集:", test.shape)
+print("标准化参数:", params)
+print("原始序列:", raw.shape)
+print("模型输入:", x.shape)
+print("数据类型:", x.dtype)
+</code></pre>
+<p>运行：</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe learn_eon.py
+</code></pre>
+<p>如果你已有正确安装的项目环境和数据，预期会看到：</p>
+<pre><code class="language-text">原始数据: (8544, 21)
+训练集: (2016, 21)
+校准集: (672, 21)
+测试集: (2880, 21)
+标准化参数: {'mean': 3399.1567..., 'std': 2176.6188...}
+原始序列: (2880,)
+模型输入: (2785, 1, 96)
+数据类型: float32
+</code></pre>
+<p>这段练习是根据现有源码编写的教学代码，本轮没有实际在你的本地环境中运行。</p>
+<h2 id="section-12">十二、面试题与主动回忆</h2>
+<details><summary>Q1：为什么需要进行数据质量测试？</summary>
+<p>
+因为数据缺失、重复、时间戳乱序和预处理错误不一定会造成程序崩溃，却可能改变模型输入的业务含义，导致错误预测。因此平台需要在推理之前检查数据结构、类型、时间关系和数值有效性。</p>
+</details>
+<details><summary>Q2：为什么标准化参数只能用训练集计算？</summary>
+<p>
+为了避免测试数据的分布信息泄漏到训练和校准过程中，并保证不同阶段使用一致的数据转换方式。</p>
+</details>
+<details><summary>Q3：为什么时间序列不能简单随机划分训练集和测试集？</summary>
+<p>
+因为相邻时间点和滑动窗口之间具有相关性，随机划分可能使高度重叠的窗口同时出现在训练集和测试集中，造成测试结果虚高。</p>
+</details>
+<details><summary>Q4：为什么模型输入是 [2785,1,96]？</summary>
+<p>
+测试集有2880个时间点，窗口长度96，步长1，因此产生2785个窗口。每个窗口包含1个KPI通道和96个时间点，符合Conv1d所需的三维输入格式。</p>
+</details>
+<details><summary>Q5：为什么标签要舍弃前95个？</summary>
+<p>
+因为第一个完整窗口包含索引0至95的数据，模型使用其最后一个时间点计算异常评分，因此第一个窗口需要对应索引95的标签。</p>
+</details>
+<details><summary>Q6：为什么已经做了SHA256校验，还需要validate()？</summary>
+<p>
+SHA256主要验证文件是否与固定参考版本一致，而validate负责检查数据内容是否满足任务要求。两者分别解决文件完整性和数据逻辑正确性问题。</p>
+</details>
+<h2 id="section-13">十三、本节课速记</h2>
+<p>不需要背诵全部源码，第一轮只需要牢牢记住以下内容。</p>
+<table>
+<thead>
+<tr>
+<th>核心知识</th>
+<th>记忆内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SHA256</td>
+<td>文件完整性与版本一致性</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>数据结构必须符合要求</td>
+</tr>
+<tr>
+<td>数据质量</td>
+<td>缺失、乱序、重复、非法值</td>
+</tr>
+<tr>
+<td>数据泄漏</td>
+<td>严格按时间划分，禁止利用测试信息</td>
+</tr>
+<tr>
+<td>标准化</td>
+<td>只用训练集均值和标准差</td>
+</tr>
+<tr>
+<td>滑动窗口</td>
+<td>96点为一天，2880点产生2785个窗口</td>
+</tr>
+<tr>
+<td>标签对齐</td>
+<td>每个窗口对应最后一个时间点</td>
+</tr>
+<tr>
+<td>TensorDict</td>
+<td>字符串名称到 NumPy 张量的映射</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一节课：1D-CNN Autoencoder 异常检测原理。</strong></p>
+<p>届时我会从最基础的一维卷积开始，讲解 Channel、卷积核、Padding、Stride、Pooling、Encoder、Decoder、潜变量和重构误差，再结合你的真实模型源码，完整追踪一个 <code>[B,1,96]</code> 张量在神经网络中的每一次形状变化，以及模型为什么能够用于异常检测。</p>
+<footer>AI Model TestBench · 模块一 · 本地学习版（课程原文转换；教学示意和交互重新实现）</footer></main><script>const $=id=>document.getElementById(id);const all=(s,p=document)=>[...p.querySelectorAll(s)];const val=id=>Number($(id).value);const change=(id,fn)=>$(id).addEventListener('input',fn);const cell=(v,c='')=>`<span class="cell ${c}">${v}</span>`;const set=(id,t)=>$(id).textContent=t;
+if($('matrix')){const m=$('matrix');function matrix(){const picked=k=>all(`input[data-k=${k}]:checked`,m).map(e=>e.value);let rows=[];for(const e of picked('engine'))for(const b of picked('batch'))for(const t of picked('threads'))rows.push(`<tr><td>${e}</td><td>${b}</td><td>${t}</td></tr>`);$('matrix-rows').innerHTML=rows.join('');set('matrix-result',`生成 ${rows.length} 项性能测试用例，共 ${rows.length*3} 轮实验`);}m.addEventListener('change',matrix);$('matrix-reset').onclick=()=>{all('input',m).forEach(x=>x.checked=!['64','4'].includes(x.value));matrix()};matrix();}
+if($('progress')){const tasks=['能解释项目的业务背景和通信 KPI','能区分 AI 算法、部署与测试平台开发','能解释训练 Pipeline 与测试 Pipeline 的区别','能画出项目完整的端到端调用流程','能解释 Task、Backend、Test Engine 三层分工','能理解 run_tests.py 如何启动 Pytest','能解释为什么使用 YAML 动态生成测试矩阵','能够脱离材料完成90秒项目介绍'];$('progress-items').innerHTML=tasks.map(x=>`<div><label><input type="checkbox">${x}</label></div>`).join('');const upd=()=>{const n=all('#progress-items input:checked').length;set('progress-result',`${n}/8`);$('progress-bar').style.width=n/8*100+'%'};$('progress-items').onchange=upd;$('progress-reset').onclick=()=>{all('#progress-items input').forEach(x=>x.checked=false);upd()};upd()}
+if($('hash')){let changed=false;function update(){set('hash-content','Timestamp,A,Anomaly_A\n2023-02-01,'+(changed?9000:3200)+',0');set('hash-value',changed?'b62e8a...1f35':'a81f3c...7d92');set('hash-toggle',changed?'恢复原始文件':'模拟修改文件');set('hash-result',changed?'校验失败':'校验通过');$('hash-result').className='result '+(changed?'bad':'good')}$('hash-toggle').onclick=()=>{changed=!changed;update()};update()}
+if($('standard')){function update(){const x=val('raw-value'),z=(x-3399.1567)/2176.6188;set('raw-number',x);set('standard-result',`z = (${x} − 3399.1567) / 2176.6188 = ${z.toFixed(4)}`);$('standard-dot').setAttribute('cx',Math.max(20,Math.min(320,20+(z+2)*60)))}change('raw-value',update);update()}
+if($('window-demo')){const seq=[3200,3300,3100,3400,3500,3300,3200,8500,3400,3500,3100,3200];let pos=0;function update(){const w=val('win-size');set('win-number',w);$('win-cells').innerHTML=seq.map((x,i)=>cell(x+'<br><small>'+i+'</small>',i>=pos&&i<pos+w?'active':'')).join('');set('win-result',`窗口 ${pos+1}/${seq.length-w+1}：[${seq.slice(pos,pos+w).join(', ')}]；待检测时间点索引 ${pos+w-1}；12 − ${w} + 1 = ${13-w}`);$('win-prev').disabled=pos===0;$('win-next').disabled=pos===seq.length-w}change('win-size',()=>{pos=0;update()});$('win-prev').onclick=()=>{pos--;update()};$('win-next').onclick=()=>{pos++;update()};update()}
+if($('conv-demo')){const seq=[.2,.4,.6,.8,.1,-.3,-.5];let pos=0;function update(){$('conv-cells').innerHTML=seq.map((x,i)=>cell(x,i>=pos&&i<pos+3?'active':'')).join('');const a=seq.slice(pos,pos+3);set('conv-result',`位置 ${pos+1}/5：(${a[0]}) × (−1) + (${a[1]}) × 0 + (${a[2]}) × 1 = ${(a[2]-a[0]).toFixed(1)}`);$('conv-prev').disabled=pos===0;$('conv-next').disabled=pos===4}$('conv-prev').onclick=()=>{pos--;update()};$('conv-next').onclick=()=>{pos++;update()};update()}
+if($('conv-length')){function update(){const l=val('cl-len'),k=val('cl-k'),p=val('cl-pad'),s=val('cl-stride');set('cl-len-val',l);set('cl-pad-val',p);set('cl-result',`Lout = ⌊(${l} + 2 × ${p} − ${k}) / ${s}⌋ + 1 = ${Math.floor((l+2*p-k)/s)+1}`)}['cl-len','cl-k','cl-pad','cl-stride'].forEach(id=>{change(id,update);$(id).addEventListener('change',update)});$('cl-reset').onclick=()=>{Object.entries({'cl-len':96,'cl-k':5,'cl-pad':2,'cl-stride':1}).forEach(([id,v])=>$(id).value=v);update()};update()}
+if($('mask-demo')){function update(){const mask=$('mask-check').checked;$('mask-input').innerHTML=Array.from({length:12},(_,i)=>cell(i===11?'末8点':'8点',i===11?'end':'active')).join('');$('mask-values').innerHTML=Array.from({length:12},(_,i)=>cell(mask&&i===11?'0 × 8':'1 × 8',mask&&i===11?'masked':'')).join('');$('mask-output').innerHTML=Array.from({length:12},(_,i)=>cell(i===11&&mask?'置零':'保留',i===11?(mask?'masked':'end'):'active')).join('');set('mask-result',mask?'模型无法直接读取最后8个原始数值，需要根据未遮挡部分重构这些数值。':'关闭遮挡后，模型可以直接读取完整窗口。这是用于对照理解的假设，并非项目默认行为。')}$('mask-check').onchange=update;update()}
+if($('anomaly-demo')){const threshold=1.42810035;function update(){const a=val('actual'),p=val('prediction'),s=(a-p)**2,ab=s>threshold;set('actual-val',a.toFixed(2));set('prediction-val',p.toFixed(2));set('anomaly-result',`Score = (${a.toFixed(2)} − ${p.toFixed(2)})² = ${s.toFixed(4)}；阈值 1.4281；${ab?'判定为异常（True）':'判定为正常（False）'}`);$('anomaly-result').className='result '+(ab?'bad':'good');$('anomaly-dot').setAttribute('cx',10+Math.min(s,5)*60);$('anomaly-dot').setAttribute('fill',ab?'#dc2626':'#08744e')}change('actual',update);change('prediction',update);update()}
+if($('metrics-demo')){function update(){const tp=val('tp'),fp=val('fp'),fn=33-tp,tn=2752-fp;set('tp-val',`${tp}/33`);set('fp-val',fp);const stats=[['Precision 精确率',(100*tp/(tp+fp||1)).toFixed(2)+'%'],['Recall 召回率',(100*tp/33).toFixed(2)+'%'],['F1 Score',(2*tp/(2*tp+fp+fn||1)).toFixed(4)],['Accuracy 准确率',(100*(tp+tn)/2785).toFixed(2)+'%']];$('metrics-result').innerHTML=stats.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')+`<div>FN 漏报<strong>${fn}</strong></div><div>TN 真阴性<strong>${tn}</strong></div>`}change('tp',update);change('fp',update);$('metrics-reset').onclick=()=>{$('tp').value=25;$('fp').value=59;update()};update()}
+</script></body></html>
