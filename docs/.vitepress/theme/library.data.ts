@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {relative} from 'node:path'
+import {relative,resolve} from 'node:path'
 import {splitPage} from '../../../scripts/content.mjs'
 export interface Entry {
   key:string
@@ -12,12 +12,13 @@ export interface Entry {
 }
 declare const data:Entry[]
 export {data}
+const source=process.env.HANDBOOK_PUBLIC_SRC || resolve('docs')
 export default {
-  watch:['../../**/*.md'],
+  watch:[source.replaceAll('\\','/')+'/**/*.md'],
   load(files:string[]){
     const root:Entry[]=[]
     for(const file of files){
-      const key=relative('docs',file).replaceAll('\\','/').replace(/\.md$/,'')
+      const key=relative(source,file).replaceAll('\\','/').replace(/\.md$/,'')
       if(key==='index'||/(^|\/)(\.|assets\/|public\/)/.test(key)) continue
       const {meta,body}=splitPage(readFileSync(file,'utf8'))
       const parts=key.split('/')
@@ -39,7 +40,9 @@ export default {
       }
       if(!node) continue
       const title=String(meta.title||body.match(/^# (.+)$/m)?.[1]||node.name)
-      Object.assign(node,{title,name:String(meta.label||title),url:meta.group?'':'/'+(index?id+'/':id+'.html'),
+      // Keys are stable across deployments. Layout resolves the URL against the site base.
+      const route='/'+id.split('/').map(encodeURIComponent).join('/')
+      Object.assign(node,{title,name:String(meta.label||title),url:meta.group?'':route+(index?'/':'.html'),
         order:Number(meta.order??999999),text:[meta.tags,body].join('\n')})
     }
     function sort(list:Entry[]){

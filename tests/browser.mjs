@@ -5,20 +5,49 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const dev=process.argv.includes('--dev')
-const origin=process.env.URL||'http://127.0.0.1:'+(dev?5173:4173)
+const base=process.env.HANDBOOK_BASE||'/'
+const isStatic=process.argv.includes('--static')
+// No SPA fallback: a missing chapter must fail on direct access and refresh.
+const server=isStatic?await (await import('vite')).preview({
+  configFile:false,base,appType:'mpa',build:{outDir:'docs/.vitepress/dist'},
+  preview:{host:'127.0.0.1',port:0,open:false}
+}):null
+const origin=server?'http://127.0.0.1:'+server.httpServer.address().port:
+  process.env.URL||'http://127.0.0.1:'+(dev?5173:4173)
+const root=origin+base
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 const p=await browser.newPage({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']})
 p.setDefaultTimeout(18000)
 const errors=[],external=[]
 p.on('pageerror',e=>errors.push(e.message))
 await p.route('**/*',r=>{
-  if(new URL(r.request().url()).origin===origin)return r.continue()
+  if(r.request().url().startsWith(root))return r.continue()
   external.push(r.request().url())
   return r.abort()
 })
+p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+p.on('requestfailed',r=>{
+  if(!r.failure()?.errorText.includes('ERR_ABORTED'))errors.push(r.url())
+})
 const el=s=>p.locator(s).first()
 const button=name=>p.getByRole('button',{name,exact:true}).first()
-const chapter='/projects/testbench/module-01/lesson-01/run-tests.html'
+const modulePath='projects/testbench/module-01/'
+const chapter=base+modulePath+'lesson-01/run-tests.html'
+async function archive(file){
+  await el('.archive').click()
+  await el('iframe').waitFor()
+  assert.equal(await el('iframe').getAttribute('sandbox'),'')
+  const link=el('.original a')
+  const href=await link.evaluate(a=>a.href)
+  assert.ok(href.startsWith(root))
+  const download=p.waitForEvent('download')
+  await link.click()
+  const received=await download
+  assert.equal(received.suggestedFilename(),path.basename(file)+'.html')
+  const expected=path.join(isStatic?'docs/.vitepress/dist':'docs',modulePath,path.dirname(file),'assets',path.basename(file)+'.html.txt')
+  assert.deepEqual(fs.readFileSync(await received.path()),fs.readFileSync(expected))
+  await p.keyboard.press('Escape')
+}
 async function loaded(){
   await p.locator('.diagram svg').nth(3).waitFor()
   await p.waitForTimeout(280)
@@ -32,7 +61,22 @@ async function search(q){
 }
 let temp
 try{
-  await p.goto(origin+chapter)
+  await p.goto(root)
+  await el('.outline .active').waitFor()
+  assert.ok(p.url().startsWith(root))
+  await el('.brand').click()
+  await el('.home a').waitFor()
+  assert.equal(p.url(),root+'?home')
+  const links=await p.locator('.home a').evaluateAll(items=>items.map(a=>a.href))
+  for(const url of links){
+    assert.ok(url.startsWith(root),url)
+    assert.equal((await p.request.get(url)).status(),200,url)
+  }
+  const icon=await el('link[rel=icon]').evaluate(a=>a.href)
+  assert.equal(icon,root+'handbook.svg')
+  assert.equal((await p.request.get(icon)).status(),200)
+  await el('.home a[href="'+chapter+'"]').click()
+  await p.waitForURL(origin+chapter)
   await loaded()
   assert.equal(await p.locator('.article h2').count(),17)
   assert.equal(await p.locator('.outline a').count(),17)
@@ -51,10 +95,7 @@ try{
   await el('.copy.copied').waitFor()
   assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/python scripts\/download_data.py/)
   assert.notEqual(await el('pre .line span').evaluate(x=>getComputedStyle(x).color),await el('pre .line span:nth-child(2)').evaluate(x=>getComputedStyle(x).color))
-  await el('.archive').click()
-  await el('iframe').waitFor()
-  assert.equal(await el('iframe').getAttribute('sandbox'),'')
-  await p.keyboard.press('Escape')
+  await archive('lesson-01/run-tests')
   await button('收藏章节').click()
   await el('.level select').selectOption({label:'学习中'})
   const width=()=>el('article').evaluate(e=>e.clientWidth)
@@ -108,8 +149,11 @@ try{
     ['lesson-02/eon-data',8,2,6,12],
     ['lesson-03/autoencoder',13,2,10,24]
   ]){
-    await p.goto(origin+'/projects/testbench/module-01/'+file+'.html')
+    const url=root+modulePath+file+'.html'
+    assert.equal((await p.goto(url)).status(),200)
+    assert.equal((await p.reload()).status(),200)
     await p.locator('.diagram svg').nth(graphs-1).waitFor()
+    await archive(file)
     assert.equal(await p.locator('.article img').count(),images)
     await p.locator('.article img').evaluateAll(list=>Promise.all(list.map(img=>{
       img.loading='eager'
@@ -128,6 +172,24 @@ try{
     console.log('PASS',file,images,'SVG',graphs,'Mermaid',answers,'问答',formulae,'公式')
   }
   await search('滑动窗口')
+  await p.keyboard.press('Control+k')
+  await el('.library input').fill('run_tests.py')
+  await el('.results a[href="'+chapter+'"]').click()
+  await p.waitForURL(origin+chapter)
+  await loaded()
+  await el('.neighbors .next').click()
+  await p.waitForURL(root+modulePath+'lesson-02/eon-data.html')
+  await el('.tree a[href="'+chapter+'"]').click()
+  await p.waitForURL(origin+chapter)
+  await loaded()
+  const stateKey=base==='/'?'handbook-v1':'handbook-v1:'+base
+  assert.ok(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)).saved.includes('projects/testbench/module-01/lesson-01/run-tests'),stateKey))
+  const svg=modulePath+'lesson-01/assets/kpi.svg'
+  const attachment=await p.request.get(root+svg)
+  assert.equal(attachment.status(),200)
+  assert.deepEqual(await attachment.body(),fs.readFileSync('docs/'+svg))
+  assert.ok(await p.evaluate(()=>[...document.fonts].some(f=>f.family.includes('KaTeX')&&f.status==='loaded')))
+  console.log('PASS 首页、导航、刷新、跨章搜索、字体、附件下载、HTML 沙箱和下载',root)
   if(dev){
     temp=fs.mkdtempSync(path.resolve('docs/projects/zz-check-'))
     const id='projects/'+path.basename(temp)
@@ -152,8 +214,8 @@ try{
       add('group',id+'/m1/l1','--title','临时课程')
       add('add',root+'/sample','--md',path.join(input,'temp.md'))
       await p.waitForTimeout(2000)
-      await p.goto(origin+'/?home')
-      const sampleLink=el('.home a[href="/'+root+'/sample.html"]')
+      await p.goto(origin+base+'?home')
+      const sampleLink=el('.home a[href="'+base+root+'/sample.html"]')
       await sampleLink.waitFor()
       const previous=await sampleLink.evaluate(a=>a.previousElementSibling.href)
       await search('ValidateSearchXYZ')
@@ -185,6 +247,14 @@ try{
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await button('本章目录').click()
   await el('.outline').waitFor()
+  await p.keyboard.press('Escape')
+  await button('课程侧栏').click()
+  await el('.sidebar').waitFor()
+  await p.keyboard.press('Escape')
+  await button('全站搜索').click()
+  await el('.library input').fill('自动化测试的总入口')
+  await el('.results a[href="'+chapter+'"]').click()
+  await p.waitForURL(origin+chapter)
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
   console.log('PASS 手机布局，无站外请求、无脚本异常',origin)
@@ -194,5 +264,6 @@ try{
   throw e
 }finally{
   await browser.close()
+  server?.httpServer.close()
   if(temp)fs.rmSync(temp,{recursive:true,force:true})
 }

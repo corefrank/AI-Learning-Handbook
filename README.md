@@ -1,6 +1,6 @@
 # AI Learning Handbook
 
-Windows 本地学习手册。正文和附件放在 `docs/`，VitePress 将它们生成静态站点。日常添加课程只需写 Markdown 或运行导入命令。
+正文和附件放在 `docs/`，本地开发站与 Obsidian 共用原文。GitHub Pages 使用单独生成的公开版。日常添加课程只需写 Markdown 或运行导入命令。
 
 ## 第一次打开
 
@@ -32,7 +32,7 @@ npm.cmd run dev
 
 - Ctrl+K、⌘K 或 / 打开搜索。按标题、标签、正文和代码做本地子串匹配，保留下划线，忽略英文大小写。上下键选结果，Enter 打开，Esc 关闭。选择结果后尝试定位到首个可见匹配段落或代码行。
 - 文章标题下可手动切换未学习、学习中、已理解、已掌握，点书签收藏。左侧可查看收藏和最近阅读。标宽、全宽和纸张模式与两侧栏开关独立。
-- 阅读位置、状态、记录与偏好保存于当前浏览器的 `localStorage`，键为 `handbook-v1`。不同主机名、端口和浏览器的记录独立，清理站点数据会丢失。移动章节后路径改变，旧路径的进度不会自动转移。Git 不备份浏览器数据。
+- 阅读位置、状态、记录与偏好保存于当前浏览器的 `localStorage`，本地根路径沿用 `handbook-v1`，项目站使用 `handbook-v1:/AI-Learning-Handbook/`。不同主机名、端口和浏览器的记录独立，清理站点数据会丢失。移动章节后路径改变，旧路径的进度不会自动转移。Git 不备份浏览器数据。
 
 ## 添加课程
 
@@ -122,7 +122,7 @@ archive: assets/run-tests.html.txt
 
 ## 备份、测试和部署
 
-当前目录已初始化本地 Git 仓库。检查待提交文件，确认没有令牌、个人资料和不需要备份的附件后再提交。
+当前仓库有 GitHub 远端。以下是本地备份命令。先检查待提交文件，确认没有令牌、个人资料和不需要备份的附件。推送到公开仓库会公开 Git 原文及历史。
 
 ```powershell
 git status --short
@@ -131,7 +131,7 @@ git diff --cached --stat
 git commit -m "保存课程与阅读器"
 ```
 
-`imports/` 是暂存区，默认不跟踪原始输入。已导入的正文和附件随 docs 备份。要保留导入前的文件，请另行做私密备份。依赖、项目内运行环境、缓存、构建结果、浏览器数据和 Vault 设置均不进 Git。仅本地提交不能防止硬盘故障，可把仓库备份到另一块磁盘。默认不配置远端，不推送。
+`imports/` 是暂存区，默认不跟踪原始输入。已导入的正文和附件随 docs 备份。要保留导入前的文件，请另行做私密备份。依赖、项目内运行环境、缓存、构建结果、浏览器数据和 Vault 设置均不进 Git。仅本地提交不能防止硬盘故障，可把仓库备份到另一块磁盘。本地提交不会自动推送。
 
 ```powershell
 npm.cmd test
@@ -147,7 +147,57 @@ npm.cmd run test:preview
 
 浏览器测试使用本机 Chrome，可用 `$env:BROWSER="msedge"` 切换，`$env:URL` 可覆盖地址。测试会阻断非本站请求。开发测试创建临时项目后清理，请避免同时修改或构建课程。浏览器用例针对首篇真实样本及其初始路径编写，移动它、扩充相邻章节后需要同步调整测试定位。验收说明见 [测试记录](tests/RESULTS.md)。
 
-部署只需构建后将 dist 的内容交给支持根路径的静态 HTTP 服务器。默认以站点根路径运行，子路径部署需调整 base、主题内根路径和本地资源地址并复测。全站索引包含课程文本，静态文件和归档可被访问者读取。私密内容保持本机使用，或在外部服务器配置访问控制后再考虑部署。
+## GitHub Pages 公开版
+
+目标地址为 [项目站点](https://corefrank.github.io/AI-Learning-Handbook/)。该地址只有在工作流成功发布后才可用。无需另购服务器、域名或设置个人访问令牌。
+
+### 先划清公开范围
+
+**Pages 的脱敏只覆盖网站产物。公开仓库中的 Markdown、附件、脚本和 Git 历史仍能被直接读取。** 若要求个人原文仅在本机可见，先处理仓库的可见性与历史，确认可以公开的内容再推送。不要将私密笔记、原始聊天地址或凭证提交到公开仓库。撤下网页不会删除仓库历史。
+
+- 保持 `HANDBOOK_BASE` 未设置时，`start.bat`、`npm.cmd run dev` 和本地根路径构建继续使用原文和原始附件。Obsidian 打开 docs 即可。不要直接把本地根路径构建上传到 Pages。
+- 工作流仅在构建任务设置 `HANDBOOK_BASE=/AI-Learning-Handbook/`。[构建脚本](scripts/build.mjs) 在 test-results 下创建独立临时目录，在导入 VitePress 课程数据之前处理内容，结束时清理临时目录。[公开版规则](scripts/public-content.mjs) 只处理已审核的模块一四篇课程和配套 HTML，去掉个人求职目标、简历关联、自述及账号链接，将个人项目链接改成文件名。保留教学计算、实验数据、通用面试练习、开源数据集出处和交互示例。
+- 公开正文、目录、搜索索引和下载使用同一套处理后的输入。站内 HTML 预览仍在禁用脚本的沙箱中，下载按钮标明公开版。本地下载保留原件。站点不上传浏览器的学习记录。
+- 新文件会进入构建，未匹配公开版替换规则的内容会原样保留。新章节发布前检查 Markdown、Frontmatter、代码、SVG 文字、图片、HTML 及附件。完整索引包含正文。隐藏侧栏条目不能保护私密内容。
+- `npm.cmd run audit:pages` 扫描 dist 内的文件名和文本，包括 HTML、归档和 JS 索引。匹配常见密钥格式、聊天链接、联系方式和已知个人背景标记时检查失败，暂停上传。需人工排查二进制文件、个人语境及工具未覆盖的凭证格式。CI 检查发生在推送之后，不能防止仓库泄露。
+
+### 在 Windows 验收两种构建
+
+以下在项目根目录的 PowerShell 执行。也可以把 `npm.cmd` 换成 `.\handbook.cmd`。两种构建共用 `docs/.vitepress/dist`，请依次执行。每条命令应通过后再继续。
+
+```powershell
+npm.cmd test
+npm.cmd run check
+npm.cmd run build
+npm.cmd run test:static
+
+$env:HANDBOOK_BASE = '/AI-Learning-Handbook/'
+try {
+  npm.cmd run build
+  if ($LASTEXITCODE) { throw '公开版构建失败' }
+  npm.cmd run audit:pages
+  if ($LASTEXITCODE) { throw '请检查公开内容' }
+  npm.cmd run test:static
+  if ($LASTEXITCODE) { throw '公开版浏览器验收失败' }
+} finally {
+  Remove-Item Env:HANDBOOK_BASE -ErrorAction SilentlyContinue
+}
+npm.cmd run preview -- --base /AI-Learning-Handbook/
+```
+
+访问 [子路径预览](http://127.0.0.1:4173/AI-Learning-Handbook/)。按 Ctrl+C 结束。切回根路径预览时重新执行无环境变量的构建，再执行 `npm.cmd run preview`。开发站和 Obsidian 无需切换。自动化静态测试使用本机临时端口并关闭单页应用回退，直接请求课程路径，检查资源前缀、搜索、字体、图表、原件下载、刷新和手机布局。
+
+### 首次启用及日常更新
+
+1. 先确认仓库源码、历史和公开版均符合发布范围。合并部署文件到 main 前，在 [Settings → Pages](https://github.com/corefrank/AI-Learning-Handbook/settings/pages) 的 **Build and deployment → Source** 选择 **GitHub Actions**。无需创建 gh-pages 分支。
+2. 在 [Settings → Actions → General](https://github.com/corefrank/AI-Learning-Handbook/settings/actions) 确认允许 GitHub 官方 Actions。工作流分别授予构建任务 `contents: read`、部署任务 `pages: write` 和 `id-token: write`，无需将仓库默认令牌切换为全局读写。若配置了环境保护，在 Settings → Environments → github-pages 确认允许 main 部署，并按需完成审核。
+3. 审阅 [deploy.yml](.github/workflows/deploy.yml)。当工作流进入 main 后，每次向 main 推送都会执行 Node.js 22、npm ci、单元测试、类型检查、公开构建、扫描、Chrome 静态测试和发布。仅上传 dist。并发组会等待正在进行的部署结束。
+4. 打开 [Actions](https://github.com/corefrank/AI-Learning-Handbook/actions)，查看 **Deploy handbook to GitHub Pages** 的 build 和 deploy 日志。若工作流已在 main 中，可选择 **Run workflow → main** 手动执行。成功后打开部署页输出的地址，直接刷新一个深层课程链接。
+5. 日常先在本机导入或编辑课程，按上面的命令验收。用 `git status --short` 核对改动，按文件加入暂存区，运行 `git diff --cached` 检查原文，提交后仅在确认可公开时执行 `git push origin main`。推送前还应核对分支及未推送的历史提交。不要提交 dist、imports、test-results、.runtime 或 Vault 设置。
+
+排错时，若首页 404，检查 Pages 来源和 deploy 任务。若脚本或图片 404，确认 URL 中的仓库名大小写、首尾斜杠和构建变量。若审核失败，先在本机定位文件并调整公开版规则，重新构建和扫描。不要用删除审核步骤的方式继续发布。
+
+参考 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) 和 [VitePress 部署指南](https://vitepress.dev/guide/deploy)。
 
 ## 参考与实现取舍
 

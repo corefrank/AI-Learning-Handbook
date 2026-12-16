@@ -5,10 +5,15 @@ import katex from '@vscode/markdown-it-katex'
 import {wiki} from '../../scripts/content.mjs'
 
 const mermaid = path.resolve('node_modules/mermaid/dist/mermaid.min.js')
+const base = process.env.HANDBOOK_BASE || '/'
+if (!/^\/(?:[\w-]+\/)*$/.test(base)) throw Error('HANDBOOK_BASE 应为 / 或 /仓库名/')
+if (base!=='/' && !process.env.HANDBOOK_PUBLIC_SRC) throw Error('公开版请用 npm run build 生成')
 export default defineConfig({
+  base,
+  srcDir:process.env.HANDBOOK_PUBLIC_SRC || '.',
   title: 'AI Learning Handbook',
   lang:'zh-CN',
-  head:[['link',{rel:'icon',href:'/handbook.svg'}]],
+  head:[['link',{rel:'icon',href:base+'handbook.svg'}]],
   scrollOffset:88,
   appearance:true,
   lastUpdated:false,
@@ -17,7 +22,7 @@ export default defineConfig({
     plugins:[{
       name:'local-mermaid',
       configureServer(server){
-        server.middlewares.use('/_mermaid.js',(_,res)=>{
+        server.middlewares.use(base+'mermaid.min.js',(_,res)=>{
           res.setHeader('Content-Type','text/javascript')
           fs.createReadStream(mermaid).pipe(res)
         })
@@ -25,7 +30,7 @@ export default defineConfig({
     }]
   },
   async buildEnd({srcDir,outDir}){
-    fs.copyFileSync(mermaid,path.join(outDir,'_mermaid.js'))
+    fs.copyFileSync(mermaid,path.join(outDir,'mermaid.min.js'))
     // Retain relative URLs for downloads and sibling files in archived HTML.
     function copy(dir:string){
       for(const item of fs.readdirSync(dir,{withFileTypes:true})){

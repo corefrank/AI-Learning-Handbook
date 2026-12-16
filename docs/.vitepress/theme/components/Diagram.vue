@@ -1,10 +1,11 @@
 <script lang="ts">
+import {withBase} from 'vitepress'
 type Mermaid = {initialize:(config:object)=>void,render:(id:string,source:string)=>Promise<{svg:string}>}
 let ready:Promise<Mermaid>|undefined, serial=0
 function load(){
   return ready??=new Promise<Mermaid>((resolve,reject)=>{
     const script=document.createElement('script')
-    script.src='/_mermaid.js'
+    script.src=withBase('/mermaid.min.js')
     script.onload=()=>resolve((window as any).mermaid)
     script.onerror=reject
     document.head.append(script)

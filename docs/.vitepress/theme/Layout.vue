@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import {computed,reactive,ref,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
-import {useData,onContentUpdated,useRouter} from 'vitepress'
+import {useData,onContentUpdated,useRouter,withBase} from 'vitepress'
 import {
   PanelLeft,PanelRight,House,ChevronRight,ChevronLeft,ChevronDown,Search,Bookmark,History,
   Sun,Moon,Monitor,Maximize2,File,ChevronsDownUp,List,ArrowUp,Link2,BookOpen,AlignJustify
 } from 'lucide-vue-next'
-import {data,type Entry} from './library.data'
+import {data as entries,type Entry} from './library.data'
 import Branch from './components/Branch.vue'
 import Library from './components/Library.vue'
 import Archive from './components/Archive.vue'
-const {page,frontmatter:fm,isDark}=useData()
+const {page,frontmatter:fm,isDark,site}=useData()
 const router=useRouter()
+// Prefix links once for every consumer, including the tree and search dialog.
+// Chapter identity stays relative to docs so existing saved positions remain valid.
+function siteEntries(list:Entry[]):Entry[]{
+  return list.map(entry=>({
+    ...entry,
+    url:entry.url?withBase(entry.url):'',
+    children:entry.children && siteEntries(entry.children)
+  }))
+}
+const data=siteEntries(entries)
+const home=withBase('/?home')
+const storageKey=site.value.base==='/'?'handbook-v1':'handbook-v1:'+site.value.base
 let pendingQuery=''
 function focusResult(query:string){
   const el=Array.from(document.querySelectorAll<HTMLElement>('.article :is(h2,h3,h4,p,li,td,th,.line,summary)'))
@@ -156,11 +168,11 @@ function setTheme(){
 }
 onContentUpdated(()=>{nextTick(scan)})
 onMounted(()=>{
-  try{Object.assign(state,JSON.parse(localStorage.getItem('handbook-v1')||'{}'))}catch{}
+  try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch{}
   if(page.value.relativePath==='index.md' && !location.search && pages.value.length){
     location.replace(pages.value[0].url);return
   }
-  watch(state,()=>{try{localStorage.setItem('handbook-v1',JSON.stringify(state))}catch{}})
+  watch(state,()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}})
   resize();setTheme();enter(true)
   watch(()=>state.theme,setTheme)
   watch(key,()=>enter(),{flush:'post'})
@@ -181,7 +193,7 @@ onBeforeUnmount(()=>{
 <template>
   <div class="reader" :class="{left,right,wide:state.width==='全宽',paper:state.width==='纸张'}" @click="themeMenu=false">
     <header class="toolbar">
-      <a class="brand" href="/?home" title="学习首页">
+      <a class="brand" :href="home" title="学习首页">
         <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <rect width="36" height="36" rx="10" fill="#3069ed"/>
           <path d="M7 10Q12 9 17 12V27Q12 24 7 25Z" fill="white"/>
@@ -192,7 +204,7 @@ onBeforeUnmount(()=>{
       </a>
       <button class="icon" title="课程侧栏" aria-label="课程侧栏" @click="toggle('left')"><PanelLeft/></button>
       <nav class="crumbs">
-        <a href="/?home" aria-label="首页"><House/></a>
+        <a :href="home" aria-label="首页"><House/></a>
         <template v-for="p in crumbs" :key="p.key">
           <ChevronRight/><a v-if="p.url" :href="p.url">{{p.name}}</a><span v-else>{{p.name}}</span>
         </template>
@@ -229,8 +241,8 @@ onBeforeUnmount(()=>{
         <div class="meta">
           <span v-for="tag in fm.tags" :key="tag" class="tag">{{tag}}</span>
           <div class="actions">
-            <a v-if="fm.source" :href="fm.source" target="_blank" rel="noopener noreferrer" title="查看来源"><Link2/></a>
-            <Archive v-if="fm.archive" :file="fm.archive"/>
+            <a v-if="fm.source" :href="withBase(fm.source)" target="_blank" rel="noopener noreferrer" title="查看来源"><Link2/></a>
+            <Archive v-if="fm.archive" :file="withBase(fm.archive)"/>
             <label class="level"><i :class="{started:state.levels[key]&&state.levels[key]!=='未学习'}"></i>{{state.levels[key]||'未学习'}}<ChevronDown/>
               <select v-model="state.levels[key]" aria-label="学习状态"><option v-for="x in ['未学习','学习中','已理解','已掌握']" :key="x">{{x}}</option></select>
             </label>

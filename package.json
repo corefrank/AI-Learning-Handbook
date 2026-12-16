@@ -2,12 +2,14 @@
   "name":"ai-learning-handbook","version":"1.0.0","private":true,"type":"module",
   "scripts":{
     "dev":"vitepress dev docs --host 127.0.0.1",
-    "build":"vitepress build docs",
+    "build":"node scripts/build.mjs",
     "preview":"vite preview --host 127.0.0.1 --port 4173 --strictPort --outDir docs/.vitepress/dist",
     "course":"node scripts/course.mjs",
     "test":"node --test tests/course.test.mjs",
     "test:dev":"node tests/browser.mjs --dev",
     "test:preview":"node tests/browser.mjs",
+    "test:static":"node tests/browser.mjs --static",
+    "audit:pages":"node scripts/audit-pages.mjs",
     "check":"vue-tsc --noEmit"
   },
   "dependencies":{

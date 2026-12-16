@@ -5,6 +5,30 @@ import path from 'node:path'
 import os from 'node:os'
 import {spawnSync} from 'node:child_process'
 import {splitPage} from '../scripts/content.mjs'
+import {preparePublic} from '../scripts/public-content.mjs'
+
+test('公开版隔离正文、归档和隐藏目录，审核拒绝敏感文件',t=>{
+  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'handbook-public-'))
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}))
+  const lesson='projects/testbench/module-01/lesson-01'
+  const source=path.join(cwd,'vault'), stage=path.join(cwd,'stage')
+  fs.mkdirSync(path.join(source,lesson,'assets'),{recursive:true})
+  fs.writeFileSync(path.join(source,'.env'),'ignored')
+  const files=['overview.md','assets/overview.html.txt']
+  for(const f of files)fs.writeFileSync(path.join(source,lesson,f),'爱立信岗位要求')
+  preparePublic(source,stage)
+  for(const f of files){
+    assert.equal(fs.readFileSync(path.join(source,lesson,f),'utf8'),'爱立信岗位要求')
+    assert.equal(fs.readFileSync(path.join(stage,lesson,f),'utf8'),'测试能力')
+  }
+  assert.ok(!fs.existsSync(path.join(stage,'.env')))
+  const check=()=>spawnSync(process.execPath,['scripts/audit-pages.mjs',stage],{encoding:'utf8'})
+  assert.equal(check().status,0)
+  fs.writeFileSync(path.join(stage,'search.js'),'https://chatgpt.com/c/test-only-id')
+  const denied=check()
+  assert.equal(denied.status,1)
+  assert.doesNotMatch(denied.stderr,/test-only-id/)
+})
 
 test('原始正文、归档与章节数量',()=>{
   const base='docs/projects/testbench/module-01/lesson-01/'
