@@ -1,10 +1,14 @@
-# AI Learning Handbook
+<h1 align="center">AI Learning Handbook</h1>
 
-个人 AI 技术学习手册
+<p align="center">个人 AI 技术学习手册</p>
 
-[![在线学习](https://img.shields.io/badge/在线学习-进入网站-blue?style=for-the-badge)](https://corefrank.github.io/AI-Learning-Handbook/)
+<p align="center">
+  <a href="https://corefrank.github.io/AI-Learning-Handbook/">
+    <img src="https://img.shields.io/badge/在线学习-进入网站-blue?style=for-the-badge" height="50" alt="进入网站">
+  </a>
+</p>
 
-# AI Learning Handbook
+# Handbook
 
 正文和附件放在 `docs/`，本地开发站与 Obsidian 共用原文。GitHub Pages 使用单独生成的公开版。日常添加课程只需写 Markdown 或运行导入命令。
 
