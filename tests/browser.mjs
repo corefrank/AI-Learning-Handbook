@@ -171,6 +171,64 @@ try{
     await p.setViewportSize({width:1440,height:900})
     console.log('PASS',file,images,'SVG',graphs,'Mermaid',answers,'问答',formulae,'公式')
   }
+  for(const [file,graphs,math,quiz,practice] of [
+    ['lesson-04/artifacts-onnx',4,5,8,7],
+    ['lesson-05/backends',5,2,12,8],
+    ['lesson-06/task-adapter',4,7,12,6]
+  ]){
+    const url=root+'projects/testbench/module-02/'+file+'.html'
+    await el('.neighbors .next').click()
+    await p.waitForURL(url)
+    assert.equal((await p.reload()).status(),200)
+    await p.locator('.diagram svg').nth(graphs-1).waitFor()
+    assert.equal(await p.locator('.diagram strong,.katex-error').count(),0)
+    assert.equal(await p.locator('.katex').count(),math)
+    assert.equal(await p.locator('article h1').count(),1)
+    assert.equal(await p.locator('.quiz').count(),quiz)
+    assert.equal(await p.locator('.study input').count(),quiz+practice)
+    await el('.quiz summary').click()
+    await el('.quiz[open]').waitFor()
+    await el('.study input').check()
+    await p.locator('.study input').last().check()
+    await p.reload()
+    await p.locator('.diagram svg').nth(graphs-1).waitFor()
+    assert.ok(await el('.study input').isChecked())
+    assert.ok(await p.locator('.study input').last().isChecked())
+    assert.match(await el('.study header').innerText(),new RegExp('1/'+practice))
+    assert.match(await p.locator('.study header').last().innerText(),new RegExp('1/'+quiz))
+    await p.setViewportSize({width:390,height:844})
+    await p.waitForTimeout(250)
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const result=mode=>el('[data-lab="'+mode+'"] output').innerText()
+    if(file.includes('lesson-04')){
+      await el('[data-lab=batch] button:last-child').click()
+      assert.match(await result('batch'),/12288 B/)
+    }else if(file.includes('lesson-05')){
+      await el('[data-lab=dimensions] select').selectOption('16')
+      assert.match(await result('dimensions'),/不一致/)
+      await el('[data-lab=contract] select').selectOption({label:'包含 NaN'})
+      assert.match(await result('contract'),/nonfinite tensor/)
+      await el('[data-lab=backend] button:last-child').click()
+      assert.match(await result('backend'),/ONNXRuntimeBackend.run/)
+    }else{
+      await el('[data-lab=score] input').fill('0.5')
+      assert.match(await result('score'),/False/)
+      const actions=p.locator('[data-lab=sessions] button')
+      for(const i of [0,0,1])await actions.nth(i).click()
+      assert.match(await result('sessions'),/请求次数 3 .*加载次数 2/)
+      await actions.last().click()
+      assert.match(await result('sessions'),/加载次数 0/)
+      await el('[data-lab=windows] input').fill('1440')
+      assert.match(await result('windows'),/y\[:1345\]/)
+    }
+    await p.setViewportSize({width:1440,height:900})
+    console.log('PASS',file,'前后章、刷新、图表、公式、勾选记忆与手机交互')
+  }
+  await el('.sidebar .search').click()
+  await el('.library input').fill('动态维度契约演示')
+  const backendPage=base+'projects/testbench/module-02/lesson-05/backends.html'
+  await el('.results a[href="'+backendPage+'"]').click()
+  await p.waitForURL(origin+backendPage)
   await search('滑动窗口')
   await p.keyboard.press('Control+k')
   await el('.library input').fill('run_tests.py')

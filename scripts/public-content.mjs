@@ -42,6 +42,26 @@ export function publicLesson(text) {
     .replace(/<a href="https:\/\/github\.com\/corefrank\/[^"]+">([^<]+)<\/a>/gi,'<code>$1</code>')
 }
 
+const moduleTwo = new Set([
+  'projects/testbench/module-02/lesson-04/artifacts-onnx.md',
+  'projects/testbench/module-02/lesson-05/backends.md',
+  'projects/testbench/module-02/lesson-06/task-adapter.md'
+])
+
+function publicModuleTwo(text) {
+  return text
+    .replaceAll('对于爱立信岗位','对于模型测试')
+    .replaceAll('模型部署岗位','模型部署')
+    .replaceAll('爱立信测试平台岗位','测试平台开发')
+    .replaceAll('AI 测试平台岗位','AI 测试平台开发')
+    .replaceAll('招聘 JD 的核心职责','测试平台的核心职责')
+    .replaceAll('阅读岗位最相关的','阅读与测试平台开发最相关的')
+    .replaceAll('这些简历上的实验结果','这些实验结果')
+    .replaceAll('岗位核心实战','测试平台核心实战')
+    .replaceAll('整个项目针对岗位最重要的模块','整个项目中测试平台开发最重要的模块')
+    .replace(/\[([^\]\n]*)\]\(https:\/\/github\.com\/corefrank\/[^)\n]+\)/gi,'\x60$1\x60')
+}
+
 export function preparePublic(source,stage) {
   function visit(dir){
     for(const item of fs.readdirSync(dir,{withFileTypes:true})){
@@ -54,6 +74,8 @@ export function preparePublic(source,stage) {
       fs.mkdirSync(path.dirname(target),{recursive:true})
       if(/^projects\/testbench\/module-01\/lesson-0[123]\/(?:assets\/)?(?:overview|run-tests|eon-data|autoencoder)\.(?:md|html\.txt)$/.test(relative)){
         fs.writeFileSync(target,publicLesson(fs.readFileSync(file,'utf8')))
+      }else if(moduleTwo.has(relative)){
+        fs.writeFileSync(target,publicModuleTwo(fs.readFileSync(file,'utf8')))
       }else fs.copyFileSync(file,target)
     }
   }
