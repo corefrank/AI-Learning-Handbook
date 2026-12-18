@@ -230,7 +230,13 @@ try{
     ['03/lesson-09/fixtures-cache',2,7,63],
     ['03/lesson-10/model-tests',3,14,49],
     ['04/lesson-11/benchmark',0,12,34],
-    ['04/lesson-12/quality-gate',0,1,33]
+    ['04/lesson-12/quality-gate',0,1,33],
+    ['04/lesson-13/fault-injection',0,0,37],
+    ['04/lesson-14/reports-ci',0,0,26],
+    ['05/lesson-15/yolox-nano',0,11,56],
+    ['05/lesson-16/vision-tests',0,6,36],
+    ['05/lesson-17/ort-optimization',1,9,29],
+    ['05/lesson-18/cpp-deployment',0,0,48]
   ]){
     const url=root+'projects/testbench/module-'+file+'.html'
     await el('.neighbors .next').click()

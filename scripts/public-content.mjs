@@ -53,7 +53,13 @@ const reviewedLessons = new Set([
   'projects/testbench/module-03/lesson-09/fixtures-cache.md',
   'projects/testbench/module-03/lesson-10/model-tests.md',
   'projects/testbench/module-04/lesson-11/benchmark.md',
-  'projects/testbench/module-04/lesson-12/quality-gate.md'
+  'projects/testbench/module-04/lesson-12/quality-gate.md',
+  'projects/testbench/module-04/lesson-13/fault-injection.md',
+  'projects/testbench/module-04/lesson-14/reports-ci.md',
+  'projects/testbench/module-05/lesson-15/yolox-nano.md',
+  'projects/testbench/module-05/lesson-16/vision-tests.md',
+  'projects/testbench/module-05/lesson-17/ort-optimization.md',
+  'projects/testbench/module-05/lesson-18/cpp-deployment.md'
 ])
 
 function publicReviewedLesson(text) {
@@ -67,6 +73,8 @@ function publicReviewedLesson(text) {
     .replaceAll('这些简历上的实验结果','这些实验结果')
     .replaceAll('岗位核心实战','测试平台核心实战')
     .replaceAll('整个项目针对岗位最重要的模块','整个项目中测试平台开发最重要的模块')
+    .replaceAll('而不是简历上的数字本身','而不是数字本身')
+    .replaceAll('与爱立信 AI 测试平台开发岗位匹配度最高','与 AI 测试平台开发最相关')
     .replace(/\[\x60?([^\]\n\x60]+)\x60?\]\(https:\/\/github\.com\/corefrank\/[^)\n]+\)/gi,'\x60$1\x60')
 }
 
