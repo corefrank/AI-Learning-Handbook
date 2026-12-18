@@ -224,6 +224,31 @@ try{
     await p.setViewportSize({width:1440,height:900})
     console.log('PASS',file,'前后章、刷新、图表、公式、勾选记忆与手机交互')
   }
+  for(const [file,graphs,math,blocks] of [
+    ['03/lesson-07/pytest-basics',8,6,105],
+    ['03/lesson-08/test-engine',7,9,174],
+    ['03/lesson-09/fixtures-cache',2,7,63],
+    ['03/lesson-10/model-tests',3,14,49],
+    ['04/lesson-11/benchmark',0,12,34],
+    ['04/lesson-12/quality-gate',0,1,33]
+  ]){
+    const url=root+'projects/testbench/module-'+file+'.html'
+    await el('.neighbors .next').click()
+    await p.waitForURL(url)
+    assert.equal((await p.reload()).status(),200)
+    await el('.outline .active').waitFor()
+    if(graphs)await p.locator('.diagram svg').nth(graphs-1).waitFor()
+    assert.equal(await p.locator('article h1').count(),1)
+    assert.equal(await p.locator('.katex-error,.diagram strong').count(),0)
+    assert.equal(await p.locator('.katex').count(),math,file)
+    assert.equal(await p.locator('button.copy').count(),blocks,file)
+    await p.setViewportSize({width:390,height:844})
+    await p.waitForTimeout(250)
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),file)
+    await p.setViewportSize({width:1440,height:900})
+    console.log('PASS',file,graphs,'Mermaid',math,'公式',blocks,'代码块')
+  }
+  await search('质量门禁')
   await el('.sidebar .search').click()
   await el('.library input').fill('动态维度契约演示')
   const backendPage=base+'projects/testbench/module-02/lesson-05/backends.html'

@@ -7,10 +7,12 @@ const substitutions = [
   ['假设爱立信的一名算法工程师','假设一名算法工程师'],
   ['前者是算法项目，后者才是爱立信招聘的岗位所需要的工程项目。','前者侧重算法，后者侧重测试工程。'],
   ['这是爱立信岗位最核心的 Pipeline。','这是测试平台的核心 Pipeline。'],
+  ['这是岗位最核心的 Pipeline。','这是测试平台的核心 Pipeline。'],
   ['这一部分对应爱立信 JD 中非常重要的一句话','这一部分的工程目标是'],
   ['与爱立信 JD 的对应关系','测试能力与项目实现的对应关系'],
   ['项目与岗位之间','项目与测试能力之间'],
   ['爱立信岗位要求','测试能力'],
+  ['岗位要求','测试能力'],
   ['我使用 CNN','使用 CNN'],
   ['我构建了一套','构建了一套'],
   ['我开展了一个面向 AI 模型的自动化测试与推理性能验证平台项目，','该自动化测试与推理性能验证平台面向 AI 模型，'],
@@ -42,13 +44,19 @@ export function publicLesson(text) {
     .replace(/<a href="https:\/\/github\.com\/corefrank\/[^"]+">([^<]+)<\/a>/gi,'<code>$1</code>')
 }
 
-const moduleTwo = new Set([
+const reviewedLessons = new Set([
   'projects/testbench/module-02/lesson-04/artifacts-onnx.md',
   'projects/testbench/module-02/lesson-05/backends.md',
-  'projects/testbench/module-02/lesson-06/task-adapter.md'
+  'projects/testbench/module-02/lesson-06/task-adapter.md',
+  'projects/testbench/module-03/lesson-07/pytest-basics.md',
+  'projects/testbench/module-03/lesson-08/test-engine.md',
+  'projects/testbench/module-03/lesson-09/fixtures-cache.md',
+  'projects/testbench/module-03/lesson-10/model-tests.md',
+  'projects/testbench/module-04/lesson-11/benchmark.md',
+  'projects/testbench/module-04/lesson-12/quality-gate.md'
 ])
 
-function publicModuleTwo(text) {
+function publicReviewedLesson(text) {
   return text
     .replaceAll('对于爱立信岗位','对于模型测试')
     .replaceAll('模型部署岗位','模型部署')
@@ -59,7 +67,7 @@ function publicModuleTwo(text) {
     .replaceAll('这些简历上的实验结果','这些实验结果')
     .replaceAll('岗位核心实战','测试平台核心实战')
     .replaceAll('整个项目针对岗位最重要的模块','整个项目中测试平台开发最重要的模块')
-    .replace(/\[([^\]\n]*)\]\(https:\/\/github\.com\/corefrank\/[^)\n]+\)/gi,'\x60$1\x60')
+    .replace(/\[\x60?([^\]\n\x60]+)\x60?\]\(https:\/\/github\.com\/corefrank\/[^)\n]+\)/gi,'\x60$1\x60')
 }
 
 export function preparePublic(source,stage) {
@@ -74,8 +82,8 @@ export function preparePublic(source,stage) {
       fs.mkdirSync(path.dirname(target),{recursive:true})
       if(/^projects\/testbench\/module-01\/lesson-0[123]\/(?:assets\/)?(?:overview|run-tests|eon-data|autoencoder)\.(?:md|html\.txt)$/.test(relative)){
         fs.writeFileSync(target,publicLesson(fs.readFileSync(file,'utf8')))
-      }else if(moduleTwo.has(relative)){
-        fs.writeFileSync(target,publicModuleTwo(fs.readFileSync(file,'utf8')))
+      }else if(reviewedLessons.has(relative)){
+        fs.writeFileSync(target,publicReviewedLesson(fs.readFileSync(file,'utf8')))
       }else fs.copyFileSync(file,target)
     }
   }
