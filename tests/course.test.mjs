@@ -30,6 +30,26 @@ test('公开版隔离正文、归档和隐藏目录，审核拒绝敏感文件',
   assert.doesNotMatch(denied.stderr,/test-only-id/)
 })
 
+test('发布审核区分搜索索引中转义换行后的 Python 装饰器和真实邮箱',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'handbook-index-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const audit=source=>{
+    fs.writeFileSync(path.join(dir,'theme.js'),source)
+    return spawnSync(process.execPath,['scripts/audit-pages.mjs',dir],{encoding:'utf8'})
+  }
+  const code='示例\r\n@pytest.mark.smoke\n@pytest.mark.parametrize("kind", [])\n@pytest.fixture'
+  const index=JSON.stringify([{text:code}])
+  for(const source of [index,'JSON.parse('+JSON.stringify(index)+')']){
+    const result=audit(source)
+    assert.equal(result.status,0,result.stderr)
+  }
+  for(const contact of ['n@example.org','teacher+test@example.org']){
+    const result=audit(JSON.stringify(JSON.stringify([{text:code+'\n'+contact}])))
+    assert.equal(result.status,1)
+    assert.doesNotMatch(result.stderr,/example\.org/)
+  }
+})
+
 test('原始正文、归档与章节数量',()=>{
   const base='docs/projects/testbench/module-01/lesson-01/'
   const file='imports/TestBench_run_tests_从零讲解.'
